@@ -33,6 +33,7 @@ export const MAPS_QUERY = 'Calle Jorge Manrique, Polígono El Laurel, 45960 Choz
 
 // ---------- Servicios (tarjetas) ----------
 // `photos`: con el cursor encima van pasando en orden aleatorio.
+// `quoteType`: opción que se marca en el formulario al pulsar "Pedir presupuesto".
 export const SERVICES = [
   {
     key: 'puertas',
@@ -40,6 +41,7 @@ export const SERVICES = [
     tags: ['Diseño a medida', 'Madera noble', 'Seguridad', 'Acorazadas'],
     body: 'Puertas de entrada diseñadas contigo: cuarterones, maderas, barnices y herrajes a elegir. Fabricadas a mano, blindadas o acorazadas, y ajustadas al milímetro.',
     photos: [PHOTOS.entradaSapelli, PHOTOS.castellana],
+    quoteType: 'Puerta de entrada / seguridad',
   },
   {
     key: 'armarios',
@@ -47,6 +49,7 @@ export const SERVICES = [
     tags: ['Empotrados', 'Vestidores', 'Luz LED', 'Interiores'],
     body: 'Armarios empotrados y vestidores pensados para tu espacio: interiores a medida, iluminación integrada y frentes que se funden con la casa.',
     photos: [PHOTOS.vestidor, PHOTOS.armario],
+    quoteType: 'Armario o vestidor',
   },
   {
     key: 'hogar',
@@ -54,13 +57,28 @@ export const SERVICES = [
     tags: ['Interior', 'Lacadas', 'Fresados', 'Herrajes'],
     body: 'Puertas de interior que visten la casa: lacadas en blanco, en madera o con fresados de diseño, con herrajes a juego y un montaje limpio y preciso.',
     photos: [PHOTOS.puertasLacadas, PHOTOS.seguridad],
+    quoteType: 'Puertas de interior',
   },
 ] as const
 
 // ---------- Trabajos (galería) ----------
 export const WORKS: { title: string; place: string; photos: Photo[]; size: 'tall' | 'wide' | 'normal' }[] = [
   { title: 'Vestidor en U con luz integrada', place: 'Vestidores', photos: [PHOTOS.vestidor], size: 'tall' },
-  { title: 'Puertas lacadas con fresado', place: 'Puertas de interior', photos: [PHOTOS.puertasLacadas], size: 'normal' },
-  { title: 'Puerta de seguridad acabado nogal', place: 'Entrada', photos: [PHOTOS.seguridad], size: 'normal' },
   { title: 'Armario empotrado clásico', place: 'Armarios', photos: [PHOTOS.armario], size: 'wide' },
+  { title: 'Puerta de seguridad acabado nogal', place: 'Entrada', photos: [PHOTOS.seguridad], size: 'normal' },
+  { title: 'Puertas lacadas con fresado', place: 'Puertas de interior', photos: [PHOTOS.puertasLacadas], size: 'normal' },
 ]
+
+// ---------- Formulario de presupuesto ----------
+export const QUOTE_TYPES = [
+  'Puertas de interior',
+  'Puerta de entrada / seguridad',
+  'Armario o vestidor',
+  'Cerramientos PVC / aluminio',
+  'Otro',
+]
+
+/** Marca una opción en el formulario y baja hasta él. */
+export function pedirPresupuesto(tipo?: string) {
+  if (tipo) window.dispatchEvent(new CustomEvent('ecopuerta:tipo', { detail: tipo }))
+}

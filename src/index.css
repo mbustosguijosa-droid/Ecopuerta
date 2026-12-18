@@ -2,12 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
+html {
+  background: #0e110f;
+}
 body {
-  background: #000;
-  color: #fff;
+  background: #f2eee6;
+  color: #171c18;
   font-family: 'Hanken Grotesk', sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, li, figcaption, blockquote {
+  text-wrap: pretty;
+}
+h1, h2 {
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 2px solid #3fa45b;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 html {
@@ -15,8 +29,7 @@ html {
 }
 
 ::selection {
-  background: rgba(63, 164, 91, 0.6);
-  color: #fff;
+  background: rgba(63, 164, 91, 0.35);
 }
 
 /* ---------- Liquid glass (sutil) ---------- */
@@ -87,67 +100,24 @@ html {
 
 /* ---------- Tipografía de titulares ---------- */
 .font-heading {
-  font-weight: 300;
+  font-weight: 340;
   font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 60, 'WONK' 0;
+  font-variation-settings: 'SOFT' 50, 'WONK' 0;
 }
 .font-heading em,
 .font-heading .em {
   font-style: normal;
+  color: #2b7343;
+}
+.on-dark .font-heading em,
+.on-dark .font-heading .em,
+.on-dark.font-heading .em {
   color: #a7dcb5;
-}
-
-/* ---------- Fondo de vetas de madera ---------- */
-.grain-draw {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: grain-draw 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-@keyframes grain-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.grain-breathe {
-  transform-origin: 60% 40%;
-  animation: grain-breathe 26s ease-in-out infinite alternate;
-  will-change: transform;
-}
-.grain-paused .grain-breathe {
-  animation-play-state: paused;
-}
-@media (max-width: 767px) {
-  .grain-breathe {
-    animation: none;
-    will-change: auto;
-  }
-}
-@keyframes grain-breathe {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.02);
-  }
-  to {
-    transform: translate3d(-2.5%, 1.5%, 0) scale(1.08);
-  }
-}
-
-.grain-glow {
-  background:
-    radial-gradient(38% 32% at 68% 38%, rgba(63, 164, 91, 0.22), transparent 70%),
-    radial-gradient(30% 26% at 25% 72%, rgba(196, 150, 96, 0.14), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  .grain-draw {
-    animation: none;
-    stroke-dashoffset: 0;
-  }
-  .grain-breathe {
-    animation: none;
   }
 }
 
@@ -161,19 +131,19 @@ html {
 }
 .plant-sway {
   transform-origin: 50% 100%;
-  animation: plant-sway 7s ease-in-out 3s infinite alternate;
+  animation: plant-sway 7s ease-in-out 1.2s infinite alternate;
 }
 .leaf-sway-l {
   transform-origin: 100% 100%;
-  animation: leaf-l 4.6s ease-in-out 3s infinite alternate;
+  animation: leaf-l 4.6s ease-in-out 1.2s infinite alternate;
 }
 .leaf-sway-r {
   transform-origin: 0% 100%;
-  animation: leaf-r 5.4s ease-in-out 3.3s infinite alternate;
+  animation: leaf-r 5.4s ease-in-out 1.4s infinite alternate;
 }
 .leaf-sway-t {
   transform-origin: 50% 100%;
-  animation: leaf-t 3.8s ease-in-out 3.5s infinite alternate;
+  animation: leaf-t 3.8s ease-in-out 1.6s infinite alternate;
 }
 @keyframes plant-sway {
   from { transform: rotate(-1.2deg); }
@@ -194,7 +164,7 @@ html {
 .plant-glow {
   transform-box: fill-box;
   transform-origin: center;
-  animation: plant-glow 6s ease-in-out 3s infinite alternate;
+  animation: plant-glow 6s ease-in-out 1.2s infinite alternate;
 }
 @keyframes plant-glow {
   from { transform: scale(0.94); }
@@ -213,7 +183,7 @@ html {
 
 /* brillo que cruza la cúpula de cristal */
 .glass-shine {
-  animation: glass-shine 9s ease-in-out 3.5s infinite;
+  animation: glass-shine 9s ease-in-out 2s infinite;
   transform-box: view-box;
   will-change: transform;
 }
@@ -267,14 +237,6 @@ html {
   78% { transform: scaleX(0.25); }
   86% { transform: scaleX(0.9); }
   92% { transform: scaleX(0.3); }
-}
-
-/* ---------- Sello giratorio ---------- */
-.seal-spin {
-  animation: seal-spin 40s linear infinite;
-}
-@keyframes seal-spin {
-  to { transform: rotate(360deg); }
 }
 
 /* ---------- Indicador de scroll ---------- */

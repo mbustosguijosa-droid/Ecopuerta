@@ -4,11 +4,11 @@ import { CONTACT_EMAIL, FACEBOOK_URL, INSTAGRAM_URL } from '../data'
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-white/10 bg-black">
-      <div className="mx-auto max-w-[1440px] px-6 md:px-16 lg:px-20 py-14 flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+    <footer className="on-dark relative border-t border-white/10 bg-night text-white">
+      <div className="mx-auto max-w-page px-5 sm:px-8 lg:px-12 py-14 flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
         <div className="flex flex-col gap-4">
           <LogoLockup />
-          <p className="text-sm font-body font-light text-white/60 max-w-xs">
+          <p className="text-sm text-white/65 max-w-xs">
             Carpintería, montaje e instalación a medida. Taller familiar desde 2007.
           </p>
         </div>
@@ -34,7 +34,7 @@ export default function Footer() {
           </a>
         </div>
       </div>
-      <p className="pb-8 text-center text-xs font-body text-white/40">
+      <p className="pb-8 text-center text-xs text-white/50">
         © 2007–{new Date().getFullYear()} Ecopuerta Factory
       </p>
     </footer>
