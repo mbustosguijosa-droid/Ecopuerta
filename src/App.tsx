@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
 import Services from './components/Services'
@@ -7,6 +8,12 @@ import Quote from './components/Quote'
 import Footer from './components/Footer'
 
 export default function App() {
+  // Enlaces directos (p. ej. /#presupuesto): al cargar, el navegador aún no encuentra la sección.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+
   return (
     <>
       <a href="#trabajos" className="btn sr-only bg-white text-tinta focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">
