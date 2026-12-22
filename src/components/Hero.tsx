@@ -23,7 +23,7 @@ function Interior() {
       <div className="absolute -inset-[40%] bg-[radial-gradient(38%_34%_at_50%_54%,#3f7d4b,#1a4128_48%,#081a10_100%)]" />
       <div className="absolute inset-0 [mask-image:linear-gradient(#000_82%,transparent)]">
         <FadingVideo src={HERO_VIDEO} className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-black/25" />
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(4,16,10,.72),rgba(4,16,10,.55)_42%,rgba(4,16,10,.2)_70%)]" />
       </div>
       <div className="absolute -inset-[20%] bg-[radial-gradient(34%_36%_at_50%_62%,rgba(150,214,140,.5),rgba(70,140,84,.2)_55%,transparent)] mix-blend-screen" />
       <div className="absolute inset-x-0 bottom-[7svh] flex justify-center">
