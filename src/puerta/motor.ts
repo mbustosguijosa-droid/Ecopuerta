@@ -282,6 +282,8 @@ export async function crearMotor(canvas: HTMLCanvasElement, hojas: string[], alP
     const [ab] = clave(t, [[0, 26], [0.2, 44], [0.62, 88], [0.86, 112]])
     P.peso.meta = ab + empujon
     let mov = P.peso.paso(dt)
+    // Nunca se cruza a medio abrir, por rápido que se baje
+    P.peso.a = Math.max(P.peso.a, 104 * entre(t, 0.42, 0.78))
     P.bis.rotation.y = P.signo * rad(P.peso.a)
     const delante = t < 0.97
     for (const o of [P.raiz, letra, foco, candil, luna, polvo, wm]) o.visible = delante
