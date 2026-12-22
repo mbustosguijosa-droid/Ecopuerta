@@ -152,6 +152,8 @@ export default function Hero() {
   return (
     <>
       <section ref={section} id="inicio" className={`oscuro relative bg-black ${reduce ? '' : 'h-[300svh]'}`}>
+        {/* Enlace directo a la escena de dentro: ecopuerta.vercel.app/#dentro */}
+        {!reduce && <div id="dentro" className="absolute bottom-0 h-[100svh]" />}
         <div ref={escena} className="sticky top-0 h-[100svh] min-h-[600px] overflow-hidden">
           <motion.div
             aria-hidden="true"
