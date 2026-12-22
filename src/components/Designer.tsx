@@ -96,7 +96,7 @@ export default function Designer() {
           <Grupo campo="tirador" titulo="Tirador" opciones={TIRADORES} d={d} set={setD} />
           <Grupo campo="bisagras" titulo="Bisagras" opciones={BISAGRAS} d={d} set={setD} />
           <div>
-            <a href="#presupuesto" onClick={pedir} className="btn w-full bg-hoja text-white hover:bg-pared sm:w-auto">
+            <a href="#presupuesto" onClick={pedir} className="btn w-full bg-hoja text-white hover:bg-pared max-sm:whitespace-normal max-sm:px-4 max-sm:text-center sm:w-auto">
               Pedir presupuesto de esta puerta
             </a>
             <p className="mt-3 max-w-[46ch] text-[17px] text-tinta-suave">
