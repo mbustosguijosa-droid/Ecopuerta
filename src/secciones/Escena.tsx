@@ -6,6 +6,7 @@ import { Boton, BotonIcono, Icono, cuida } from '../sistema'
 import { LogoMark } from '../Logo'
 import { inerte, quieto, tramo } from '../util'
 import cartel from '../fotos/cartel.webp'
+import cartelMedio from '../fotos/cartel-medio.webp'
 import cartelMovil from '../fotos/cartel-movil.webp'
 
 export const FILA: Modelo[] = ['entrada', 'seguridad', 'lacadas', 'blanca', 'castellana']
@@ -59,7 +60,8 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
     import('../mundo/mundo')
       .then(({ crearMundo }) => (vivo ? crearMundo(c, (a) => {
         const p = puerta.current
-        if (p && a.lugar === 'fuera') Object.assign(p.style, { left: `${a.caja[0]}px`, top: `${a.caja[1]}px`, width: `${a.caja[2]}px`, height: `${a.caja[3]}px` })
+        // Mientras se prepara, la cámara va y viene: el botón no se mueve de la puerta de la imagen
+        if (p && mundo.current && a.lugar === 'fuera') Object.assign(p.style, { left: `${a.caja[0]}px`, top: `${a.caja[1]}px`, width: `${a.caja[2]}px`, height: `${a.caja[3]}px` })
         if (texto.current) texto.current.style.opacity = String(1 - tramo(Math.abs(a.g - Math.round(a.g)), 0.12, 0.42))
         setI(Math.min(FILA.length - 1, Math.max(0, Math.round(a.g))))
       }, quieto) : null))
@@ -158,7 +160,7 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
       onPointerMove={(e) => e.pointerType === 'mouse' && !tapada && mundo.current?.puntero(...donde(e))}
     >
       <div ref={fijo} className="escena-fijo">
-        <picture aria-hidden="true"><source media="(max-aspect-ratio:17/20)" srcSet={cartelMovil} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} alt="" /></picture>
+        <picture aria-hidden="true"><source media="(max-aspect-ratio:1/2)" srcSet={cartelMovil} /><source media="(max-aspect-ratio:17/20)" srcSet={cartelMedio} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} alt="" /></picture>
         <div ref={dibujo} className="escena-plano" aria-hidden="true" />
         <canvas
           ref={lienzo} aria-hidden="true"

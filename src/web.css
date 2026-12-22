@@ -35,7 +35,8 @@ ul,ol{margin:0;padding:0;list-style:none}
 .escena[data-dentro] .portada{display:none}
 /* Antes de que llegue el 3D, la zona pulsable va sobre la puerta de la imagen fija */
 .portada-puerta{--w:max(100vw,160svh);--h:max(100svh,62.5vw);left:calc(50% + .1355*var(--w));top:calc(50% - .3255*var(--h));width:calc(.1974*var(--w));height:calc(.688*var(--h))}
-@media(max-aspect-ratio:17/20){.portada-puerta{--w:max(100vw,46.21svh);--h:max(100svh,216.4vw);left:calc(50% - .2974*var(--w));top:calc(50% - .236*var(--h));width:calc(.6*var(--w));height:calc(.603*var(--h))}}
+@media(max-aspect-ratio:17/20){.portada-puerta{left:calc(50% - 15.3svh);top:calc(50% - 26.06svh);width:30.47svh;height:66.14svh}}
+@media(max-aspect-ratio:1/2){.portada-puerta{--w:max(100vw,46.21svh);--h:max(100svh,216.4vw);left:calc(50% - .2974*var(--w));top:calc(50% - .236*var(--h));width:calc(.6*var(--w));height:calc(.603*var(--h))}}
 .escena-plano{position:absolute;inset:0;opacity:0;transition:opacity .7s var(--s-abrir)}
 .escena[data-estado=plano][data-dentro] .escena-plano,.escena[data-estado=plano][data-cruza] .escena-plano{opacity:1}
 

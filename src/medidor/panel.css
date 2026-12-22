@@ -1,0 +1,37 @@
+:host{--m-raya:rgb(255 255 255/.5);position:fixed;z-index:2147483000;left:50%;top:12px;translate:-50%;font:500 14px/1.45 var(--s-familia,system-ui,sans-serif);color:#fff;pointer-events:none}
+*{box-sizing:border-box}
+section{pointer-events:auto;width:min(400px,calc(100vw - 24px));max-height:min(660px,calc(100dvh - 24px));display:flex;flex-direction:column;padding:14px 16px 16px;border-radius:var(--s-r-hoja,10px);background:var(--s-hondo,#0f3c4b)}
+header{display:flex;align-items:center;gap:6px}
+h2{flex:1;margin:0;font:650 17px/1.2 inherit;font-family:inherit}
+p{margin:0}
+button{white-space:nowrap;min-height:36px;padding:6px 12px;border:0;border-radius:6px;background:var(--s-campo,#1b5061);color:inherit;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer}
+button:hover{background:var(--s-campo-encima,#235c6e)}
+button:focus-visible{outline:2px solid var(--s-luz,#ffc19a);outline-offset:2px}
+.lleno,.lleno:hover{background:var(--s-luz,#ffc19a);color:var(--s-noche,#072732)}
+.ahora{display:flex;align-items:baseline;gap:10px;margin-top:6px;font-variant-numeric:tabular-nums}
+.ahora b{font-size:40px;line-height:1.1;font-weight:680;min-width:1.2em}
+.ahora span,.ayuda,dt,thead th{color:var(--s-suave,#b9d3dc)}
+canvas{display:block;width:100%;height:48px;margin:6px 0}
+.donde{font-weight:620}
+.mas{display:grid;align-content:start;gap:12px;margin-top:12px;min-height:0;overflow:auto;overscroll-behavior:contain}
+.aviso{padding:10px 12px;border-radius:6px;background:var(--s-luz,#ffc19a);color:var(--s-noche,#072732);font-weight:560}
+[hidden]{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 0 5px 8px;text-align:right;font-weight:500;white-space:nowrap}
+th:first-child{padding-left:0;text-align:left;white-space:normal}
+tbody tr{border-top:1px solid rgb(255 255 255/.14)}
+tr[data-ahora]{color:var(--s-luz-viva,#ffd3b6)}
+dl{display:grid;gap:4px;margin:0;font-size:13px}
+dl div{display:flex;justify-content:space-between;gap:14px}
+dd{margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ayuda{font-size:13px}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+textarea{width:100%;height:110px;flex:none;margin-top:8px;padding:8px;border:0;border-radius:6px;background:var(--s-noche,#072732);color:#fff;font:12px/1.4 ui-monospace,monospace}
+header{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Plegado ocupa una línea: deja libre la puerta y todo lo que se quiere medir */
+[data-plegado]{flex-direction:row;align-items:center;gap:10px;width:auto;padding:6px 6px 6px 14px}
+[data-plegado] :is(.mas,.botones,canvas,h2,.donde,.ahora span){display:none}
+[data-plegado] .ahora{order:-1;margin:0}
+[data-plegado] .ahora b{font-size:26px}
+[data-plegado] .ahora::after{content:"FPS";color:var(--s-suave,#b9d3dc)}
+@media (max-width:640px){:host{top:auto;bottom:12px}}

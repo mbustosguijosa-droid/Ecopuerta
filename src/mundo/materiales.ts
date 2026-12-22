@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { ACABADOS, type NombreAcabado } from '../puerta/acabados'
 import veta from '../fotos/veta.webp'
+import { abarata, type Sitio } from './luz'
 
 export type Madera = {
   mat: THREE.MeshPhysicalMaterial
@@ -10,11 +11,12 @@ export type Madera = {
 }
 
 /** Madera o lacado, con poro y barniz. El color nuevo baja por la pieza como una mano de barniz. */
-export function madera(vetas: THREE.Texture, n: NombreAcabado): Madera {
+export function madera(vetas: THREE.Texture, n: NombreAcabado, sitio: Sitio | null): Madera {
   const u: Record<string, { value: THREE.Color | THREE.Vector3 | THREE.Texture | number }> = { uVeta: { value: vetas }, uPaso: { value: 1 } }
   for (const k of [0, 1]) Object.assign(u, { [`uA${k}`]: { value: new THREE.Color() }, [`uB${k}`]: { value: new THREE.Color() }, [`uV${k}`]: { value: new THREE.Vector3() }, [`uR${k}`]: { value: new THREE.Vector3() } })
   const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.16, dithering: true })
   mat.onBeforeCompile = (s) => {
+    if (sitio) abarata(s, sitio)
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aAo,aPieza;varying vec2 vVeta;varying float vAlto,vAo,vPieza;')
@@ -53,7 +55,7 @@ normal=normalize(normal-pen);}`)
       .replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(2.));\n#include <opaque_fragment>')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(1.,vAo,.5);reflectedLight.directSpecular*=vAo;')
   }
-  mat.customProgramCacheKey = () => 'madera-mundo-2'
+  mat.customProgramCacheKey = () => `madera-${sitio?.suya}`
   let ahora = n
   const pon = (k: 0 | 1, q: NombreAcabado) => {
     const c = ACABADOS[q]
@@ -92,6 +94,15 @@ export function cargarVeta(aniso: number) {
     return t
   })
   return vetas
+}
+
+/** Luz ya calculada, guardada en una imagen */
+export async function cargarImagen(url: string) {
+  const t = await new THREE.TextureLoader().loadAsync(url)
+  t.colorSpace = THREE.NoColorSpace
+  t.generateMipmaps = false
+  t.minFilter = THREE.LinearFilter
+  return t
 }
 
 /** La veta en gris. Punto a punto, porque Safari no aplica los filtros del lienzo. */

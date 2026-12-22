@@ -9,3 +9,6 @@ export const COMO_LA_FOTO: Record<Modelo, Diseno> = {
   blanca: { ...base, modelo: 'blanca', marco: 'blanco', panel: 'blanco', filas: 4, mano: 'derecha', tirador: 'manilla', herraje: 'acero' },
   castellana: { ...base, modelo: 'castellana', marco: 'pino', panel: 'sapelli', filas: 8, mano: 'derecha', tirador: 'manilla', herraje: 'laton' },
 }
+
+/** La puerta de la portada */
+export const PORTADA: Diseno = { ...COMO_LA_FOTO.castellana, ancho: 1040, alto: 2260, filas: 9 }

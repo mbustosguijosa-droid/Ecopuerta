@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Diseno, Herraje } from '../pedido/tipos'
+import { abarata, type Sitio } from './luz'
 import { madera, type Madera } from './materiales'
 
 /** Una puerta dibujada con sus medidas. Es la misma en la portada, en la galería y en el configurador. */
@@ -17,6 +18,10 @@ export type Hoja = {
   manilla: (x: number) => void
   cerco: (si: boolean) => void
   angulo: () => number
+  /** Cambia mientras cambia el color */
+  tono: () => number
+  /** Distancia a la que un rayo da en la hoja, como si fuera una tabla lisa */
+  toca: (rayo: THREE.Ray) => number
   /** Sube cada vez que cambia la forma */
   version: () => number
   avanza: (dt: number) => boolean
@@ -27,6 +32,28 @@ export const GRUESO = 0.045
 const C = GRUESO / 2
 type Papel = 'marco' | 'panel' | 'metal'
 type G = THREE.BufferGeometry
+
+const moldes = new Map<number, { signo: Int8Array; normal: Float32Array }>()
+/**
+ * La misma pieza de cantos redondeados que da RoundedBoxGeometry, sin sus cuentas: esquinas y normales son
+ * iguales en todas las medidas, así que se calculan una vez y luego solo se estiran. Un deslizador lo agradece.
+ */
+function canteada(w: number, h: number, f: number, partes: number, radio: number) {
+  let m = moldes.get(partes)
+  if (!m) {
+    const q = new RoundedBoxGeometry(1, 1, 1, partes, 0.1)
+    m = { signo: Int8Array.from(q.attributes.position.array, Math.sign), normal: q.attributes.normal.array as Float32Array }
+    moldes.set(partes, m)
+  }
+  const r = Math.min(w / 2, h / 2, f / 2, radio)
+  const medio = [w / 2 - r, h / 2 - r, f / 2 - r]
+  const v = new Float32Array(m.normal.length)
+  for (let i = 0; i < v.length; i++) v[i] = medio[i % 3] * m.signo[i] + m.normal[i] * r
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.BufferAttribute(v, 3))
+  g.setAttribute('normal', new THREE.BufferAttribute(m.normal.slice(), 3))
+  return g
+}
 
 /** Añade la luz de rincón y la veta (en metros, a lo largo de la pieza). */
 function acaba(g: G, tumbada: boolean, n: number, ao?: (x: number, y: number, z: number, nx: number, ny: number, nz: number) => number) {
@@ -97,7 +124,7 @@ function piezas(d: Diseno) {
   const caja = (papel: 'marco' | 'panel', x0: number, x1: number, y0: number, y1: number, g = GRUESO, r = 0.0025, z = 0, luz = 1) => {
     const a = x1 - x0
     const b = y1 - y0
-    const q = acaba(new RoundedBoxGeometry(a, b, g, 2, Math.min(r, g / 2.1, a / 2.1, b / 2.1)), a > b, n++, (_x, _y, _z, _nx, _ny, nz) => luz * (0.45 + 0.55 * Math.min(1, Math.abs(nz) * 1.05)))
+    const q = acaba(canteada(a, b, g, 2, Math.min(r, g / 2.1, a / 2.1, b / 2.1)), a > b, n++, (_x, _y, _z, _nx, _ny, nz) => luz * (0.45 + 0.55 * Math.min(1, Math.abs(nz) * 1.05)))
     sal[papel].push(q.translate((x0 + x1) / 2 - w / 2, (y0 + y1) / 2, z))
   }
   const aro = (papel: 'marco' | 'panel', p: [number, number, number][], x0: number, x1: number, y0: number, y1: number, tapa = true) =>
@@ -202,12 +229,12 @@ function piezas(d: Diseno) {
         metal(disco(0.0085, 0.06), bx, cy + 0.06 + k * l * 0.4, z + 0.034)
         metal(disco(0.017, 0.004), bx, cy + 0.06 + k * l * 0.4, z + 0.002)
       }
-      metal(new RoundedBoxGeometry(0.044, 0.074, 0.009, 4, 0.0044), cx + lado * 0.012, cy, z + 0.004)
+      metal(canteada(0.044, 0.074, 0.009, 4, 0.0044), cx + lado * 0.012, cy, z + 0.004)
       metal(disco(0.0085, 0.012), cx + lado * 0.012, cy, z + 0.006)
     } else if (d.tirador === 'pomo' && s > 0) {
       const px = m === 'entrada' ? 0 : cx
       metal(torno([[0, 0.066], [0.016, 0.0655], [0.029, 0.059], [0.034, 0.047], [0.03, 0.035], [0.016, 0.025], [0.013, 0.014], [0.019, 0.008], [0.042, 0.006], [0.046, 0.003], [0.046, 0]]).rotateX(Math.PI).rotateX(Math.PI), px, cy, z + (m === 'entrada' ? -0.001 : 0))
-      metal(new RoundedBoxGeometry(0.036, 0.09, 0.007, 4, 0.0034), cx + lado * 0.008, cy - (px === cx ? 0.1 : 0), z + 0.003)
+      metal(canteada(0.036, 0.09, 0.007, 4, 0.0034), cx + lado * 0.008, cy - (px === cx ? 0.1 : 0), z + 0.003)
       metal(disco(0.0085, 0.01), cx + lado * 0.008, cy - (px === cx ? 0.1 : 0) + 0.014, z + 0.006)
     } else {
       metal(disco(0.026, 0.008), cx, cy + 0.045, z + s * 0.004)
@@ -232,7 +259,7 @@ function piezas(d: Diseno) {
 
 function marcoDePared(w: number, h: number) {
   const g: G[] = []
-  const pon = (a: number, b: number, f: number, x: number, y: number, z: number) => g.push(acaba(new RoundedBoxGeometry(a, b, f, 2, 0.003), a > b, g.length).translate(x, y, z))
+  const pon = (a: number, b: number, f: number, x: number, y: number, z: number) => g.push(acaba(canteada(a, b, f, 2, 0.003), a > b, g.length).translate(x, y, z))
   const t = 0.075
   for (const s of [-1, 1]) {
     pon(0.035, h + 0.006, 0.12, s * (w / 2 + 0.0215), (h + 0.006) / 2, -0.03)
@@ -245,12 +272,16 @@ function marcoDePared(w: number, h: number) {
 
 const METALES: Record<Herraje, [string, number, number]> = { laton: ['#e2b061', 1, 0.2], acero: ['#cdd2d4', 1, 0.26], negro: ['#1b1d1e', 0.6, 0.36] }
 
-export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
-  const marco = madera(vetas, d.marco)
-  const panel = madera(vetas, d.panel)
+export function crearHoja(vetas: THREE.Texture, d: Diseno, sitio: Sitio | null = null): Hoja {
+  const marco = madera(vetas, d.marco, sitio)
+  const panel = madera(vetas, d.panel, sitio)
   const metal = new THREE.MeshStandardMaterial({ dithering: true })
   // Un brillo puntual sin tope deja manchas en el reflejo del suelo
-  metal.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(2.));\n#include <opaque_fragment>') }
+  metal.onBeforeCompile = (s) => {
+    if (sitio) abarata(s, sitio)
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(2.));\n#include <opaque_fragment>')
+  }
+  metal.customProgramCacheKey = () => `metal-${sitio?.suya}`
   const raiz = new THREE.Group()
   const gira = new THREE.Group()
   const dentro = new THREE.Group()
@@ -271,12 +302,18 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
   let lado = 1
   let ang = 0
   let veces = 0
+  let tono = 0
+  const local = new THREE.Ray()
+  const alReves = new THREE.Matrix4()
+  const tabla = new THREE.Box3()
+  const toque = new THREE.Vector3()
   const h: Hoja = {
     raiz, marco, panel, ahora: d,
     pon(n, ya) {
       const v = h.ahora
       const forma = ya || (['modelo', 'ancho', 'alto', 'filas', 'mano', 'tirador', 'mirilla'] as const).some((k) => v[k] !== n[k])
       h.ahora = n
+      tono += 0.41
       marco.cambia(n.marco, ya)
       panel.cambia(n.panel, ya)
       const [col, me, ru] = METALES[n.herraje]
@@ -307,6 +344,14 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
       gira.rotation.y = -lado * x
     },
     angulo: () => ang,
+    tono: () => tono,
+    toca(rayo) {
+      dentro.updateWorldMatrix(true, false)
+      local.copy(rayo).applyMatrix4(alReves.copy(dentro.matrixWorld).invert())
+      tabla.min.set(-mide / 2, 0, -0.06)
+      tabla.max.set(mide / 2, h.ahora.alto / 1000, 0.09)
+      return local.intersectBox(tabla, toque) ? toque.distanceTo(local.origin) : Infinity
+    },
     version: () => veces,
     manilla: (x) => { eje.rotation.z = lado * 0.62 * x },
     cerco(si) {
@@ -316,7 +361,11 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
       }
       cer.visible = si
     },
-    avanza: (dt) => [marco.avanza(dt), panel.avanza(dt)].some(Boolean),
+    avanza(dt) {
+      const si = [marco.avanza(dt), panel.avanza(dt)].some(Boolean)
+      if (si) tono += 0.37
+      return si
+    },
     tirar() {
       for (const q of [a, b, c, man, cer]) q.geometry.dispose()
       for (const m of [marco.mat, panel.mat, metal]) m.dispose()
