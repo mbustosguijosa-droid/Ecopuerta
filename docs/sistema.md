@@ -12,7 +12,9 @@ Se ve entero en `/muestra.html` con `npm run dev`. No entra en la web publicada.
 - **Redacción:** titulares que describen la página en vez de la puerta y avisos en jerga («Modelo 3D orientativo»).
 
 ## La idea
-Una pared de petróleo y la luz cálida que sale por la puerta. El petróleo es el color opuesto a la madera: por eso pino, sapelli, nogal y lacado brillan sin tocarlos. La luz solo aparece donde se puede actuar o donde ya has elegido. **Si algo es color luz, se pulsa o está elegido.**
+**Una casa de carpintería pintada de verde.** Cada sección es una habitación: tiene su pared de madera lacada, su suelo y una luz que entra por una puerta. Se empieza de noche en la calle, se cruza la puerta, se pasa de sala en sala y se acaba otra vez en la calle, con la puerta abierta.
+
+El verde es el color de la casa y el contrario del rojizo de la madera: por eso pino, sapelli y nogal brillan sin tocarlos. El brote (`--s-luz`) solo aparece donde se puede actuar o donde ya has elegido. **Si algo es color brote, se pulsa o está elegido.** Lo único cálido es la madera y la lámpara encendida (`--s-lampara`).
 
 ## Letra
 Una familia, **Commissioner**. En los titulares se abre el remate de cada trazo, como letra tallada con gubia; en el texto va recta.
@@ -22,9 +24,9 @@ Una familia, **Commissioner**. En los titulares se abre el remate de cada trazo,
 | `s-portada` | La portada, una vez | 52 a 132 | 0,94 | -0,04 |
 | `s-titulo` | Título de sección y nombre de puerta | 38 a 76 | 1 | -0,032 |
 | `s-pieza` | Título de una pieza o un diálogo | 24 a 32 | 1,12 | -0,018 |
-| `s-entradilla` | Frase bajo un título | 19 a 23 | 1,42 | -0,006 |
-| `s-texto` | Leer, botones, campos | 17 | 1,52 | 0 |
-| `s-menor` | Etiquetas, ayudas, notas | 15 | 1,42 | 0,004 |
+| `s-entradilla` | Frase bajo un título | 19 a 24 | 1,42 | -0,006 |
+| `s-texto` | Leer, botones, campos | 17 a 19 | 1,52 | 0 |
+| `s-menor` | Etiquetas, ayudas, notas | 15 a 16 | 1,42 | 0,004 |
 
 1. No hay más tamaños. Si parece que falta uno, sobra jerarquía.
 2. **Mayúsculas:** solo la primera letra de la frase, los nombres propios y las siglas (PVC). Nunca `text-transform: uppercase`, ni en etiquetas pequeñas.
@@ -35,19 +37,52 @@ Una familia, **Commissioner**. En los titulares se abre el remate de cada trazo,
 7. Texto centrado, nunca, salvo el rótulo bajo una muestra.
 
 ## Color
+Un solo tono, de la noche a la mañana.
+
+| Verde | Valor | Para qué |
+|---|---|---|
+| noche | `#06281f` | Tinta y sombra |
+| hondo | `#0b4638` | Fachada, suelos, botón sobre claro |
+| dentro | `#14614c` | Paredes de dentro |
+| medio | `#2f7f68` | Piezas sobre pared oscura |
+| salvia | `#c3dfcf` | El taller de día |
+| bruma | `#d5ebe0` | Piezas sobre claro |
+| yeso | `#eef7f1` | La sala clara |
+| brote (`--s-luz`) | `#e1f09c` | Acción y elegido |
+| lámpara | `#ffe3b0` | Luz encendida, nunca una pieza |
+
 Cada sección lleva `data-tono` y los componentes se adaptan solos. Usa las variables de papel (`--s-fondo`, `--s-texto`, `--s-suave`, `--s-linea`, `--s-segunda`, `--s-elegido`), no los colores.
 
 | Tono | Dónde |
 |---|---|
 | `escena` | Encima del lienzo 3D (sin fondo propio) |
-| `sala` | Panel del configurador |
-| `claro` | Qué hacemos, cómo trabajamos, diálogos |
-| `noche` | El taller, escribir y pie |
+| `sala` | Configurador, los cuatro pasos |
+| `claro` | Lo que sale del taller, diálogos cortos |
+| `salvia` | El taller |
+| `noche` | Escribir, pie, la foto en grande y el menú del móvil |
 | `luz` | Una pieza destacada como mucho, nunca una sección entera |
 
-Orden de la página: noche fuera, sala dentro, claro para leer y noche para despedirse. Entre `sala` y `claro` no se mete otro color.
+Orden de la página: noche, sala, claro, sala, salvia, noche. Nunca dos claras seguidas.
 
-**Escena 3D** (`src/sistema/escena.ts`). Fuera anochece y lo único cálido es la rendija. Al cruzar, esa luz queda arriba a la izquierda y cae sobre la madera; relleno petróleo muy bajo; sombras largas y blandas, nunca negras. El color de la sala se funde de una puerta a otra durante el recorrido, sin borde vertical. Sin riel dorado, sin tablas en el suelo y sin molduras marcadas: la pared es fondo. Donde haya texto, la pared iluminada no pasa de `#37788c`.
+**Escena 3D** (`src/sistema/escena.ts`). Fuera anochece y lo único cálido es la rendija. Al cruzar, esa luz queda arriba a la izquierda y cae sobre la madera; sombras largas y blandas, nunca negras. El color de la sala se funde de una puerta a otra durante el recorrido, sin borde vertical. La pared es fondo y usa estos mismos verdes, para que no se note dónde acaba el lienzo y empieza la página.
+
+## Paredes
+Ningún fondo es un color liso ni un degradado suelto. Las paredes de `src/salas` están modeladas e iluminadas en 3D, y luego se pintan con los verdes de arriba:
+
+| Pared | Qué es | Dónde |
+|---|---|---|
+| `clara` | Plafones, con el sol entrando en arco | Lo que sale del taller |
+| `obra` | Tablas estrechas con tres apliques | Los cuatro pasos |
+| `taller` | Tablas anchas, sol de ventanal | El taller |
+| `noche` | Plafón grande con una lámpara | Foto en grande, menú, configurador |
+| `arco`, `hoja` | El cerco en arco y su hoja | `Vano`, con lo que sea detrás |
+| `marco` | Moldura para `border-image` | El cerco de la foto y el de la obra |
+
+Se rehacen en dos órdenes: `blender -b --factory-startup -P modelos/salas.py -- <pared> <carpeta> 2200 40` saca la luz, y `python3 scripts/salas.py <carpeta>` la pinta. Para cambiar solo un verde basta la segunda.
+
+- La pared va en un `<i class="pared" aria-hidden="true">` detrás del contenido y acaba en el suelo. Lo que se apoya, se apoya ahí.
+- Donde haya texto, el fondo no baja de 4,5 de contraste, tampoco debajo de una lámpara.
+- Una luz por habitación. Nada de brillos ni manchas de adorno.
 
 ## Espacio y forma
 Pasos de 4, 8, 12, 16, 24, 32, 48 y 72. Entre secciones, `--s-aire`. Margen lateral, `--s-lado`; doce columnas con `--s-medianil`. Cantos de 6 (pieza), 10 (botón, campo) y 16 (panel). Se agrupa con espacio, no con cajas ni líneas.
@@ -71,7 +106,11 @@ Nada se mueve solo ni entra «apareciendo desde abajo». Con movimiento reducido
 - **Cabecera**: toma sola el tono de la sección. Las secciones van dentro de `main`.
 - **Campo**, **Medida** (regla y número en mm), **Cerrojo** (sí o no).
 - **Opciones**: con `imagen`, con `icono` o solo palabra. **MuestrasAcabado**: hojas pequeñas con su veta.
-- **Pasos**, **Resumen**, **Aviso** (`nota`, `bien`, `error`), **Etiqueta**, **Dialogo**, **Icono**.
+- **Pasos**, **Resumen**, **Aviso** (`nota`, `bien`, `error`), **Etiqueta**, **Icono**.
+- **Dialogo**: gira al abrirse, con cabecera y pie. Con `sala` es una habitación a pantalla completa y sin cabecera: así se ve la foto de un trabajo.
+- **Vano** (`src/secciones/Vano.tsx`): un hueco en arco con su cerco. Dentro va una foto o un vídeo.
+
+La foto de un trabajo va siempre entera y sin retocar, dentro de su cerco. Se descubre al girar una hoja, y se pasa a otra con las miniaturas, las flechas o el dedo.
 
 El logo (`LogoMark`) va de un color. Mínimo, 16 px. Hay icono de pestaña en `src/sistema/favicon.svg`.
 
@@ -119,7 +158,7 @@ Pasos: Modelo · Medidas · Acabado · Herraje · Enviar. Botones: **Seguir** ·
 
 ## Secciones
 - **Qué hacemos.** Lo que sale del taller / Puertas de entrada, castellanas, de seguridad y de interior. Armarios empotrados y vestidores. También PVC, aluminio, herrajes, barnizado y montaje. Buscador: «¿Qué necesitas?». Sin resultado: No lo tenemos en la lista. Pregúntanos y te decimos si podemos.
-- **Nota de imágenes.** Las imágenes de PVC, aluminio, herrajes, barnizado y montaje están hechas en 3D. Pondremos fotos nuestras en cuanto las tengamos.
+- **Nota de imágenes.** Debajo de cada una de esas cinco: Imagen hecha en 3D. Pondremos una foto nuestra en cuanto la tengamos.
 - **Cómo trabajamos.** Del hueco a tu puerta / Hablamos: nos cuentas qué necesitas y te aconsejamos. Medimos: vamos a tu casa y tomamos las medidas. Fabricamos: cortamos, montamos y barnizamos en el taller. Montamos: la llevamos y la colocamos nosotros.
 - **El taller.** Una familia y un oficio / Más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory. Quien te aconseja es quien mide, quien fabrica y quien monta. Rótulos: El banco · La máquina · Las muestras.
 - **Escribir.** La puerta está abierta / Cuéntanos qué necesitas. Si puedes, manda una foto del hueco y unas medidas aproximadas. **Escribir un correo** · Copiar la dirección / Dirección copiada. Pie: Ecopuerta Factory, desde 2007 · Instagram · Facebook.
@@ -146,7 +185,7 @@ Pasos: Modelo · Medidas · Acabado · Herraje · Enviar. Botones: **Seguir** ·
 >
 > Lo que nos cuenta: {mensaje}
 
-Los correos van sobre blanco, texto `#072732`, botón `#0f3c4b` con letra blanca, y letra Arial: las de la web no llegan bien al correo.
+Los correos van sobre blanco, texto `#06281f`, botón `#0b4638` con letra blanca, y letra Arial: las de la web no llegan bien al correo.
 
 ## Por confirmar con el taller
 Que siempre se visite la casa antes de fabricar, que haya muestras para enseñar a quien venga, y los límites de medida. Lo primero y lo segundo ya se decía en la web anterior.

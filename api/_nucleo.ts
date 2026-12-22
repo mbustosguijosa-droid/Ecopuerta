@@ -61,7 +61,7 @@ function cartas(d: Diseno, c: Contacto, g: Guardado, imagen: string | null, tall
   const lista = `<ul>${renglones(d).map(([a, b]) => `<li>${escapar(a)}: <b>${escapar(b)}</b></li>`).join('')}</ul>`
   const nota = '<p>Las medidas son de la hoja, no del hueco. El taller las confirma antes de fabricar.</p>'
   const asunto = `${g.prueba ? '[PRUEBA] ' : ''}`
-  const viste = (h: string) => `<div style="font:16px/1.5 Arial,sans-serif;color:#072732;background:#fff">${h}</div>`
+  const viste = (h: string) => `<div style="font:16px/1.5 Arial,sans-serif;color:#06281f;background:#fff">${h}</div>`
   return [
     {
       para: taller, responderA: c.correo, asunto: `${asunto}Solicitud ${g.referencia}: ${REGLAS.modelos[d.modelo].nombre}, ${d.ancho} × ${d.alto} mm`, adjunto, clave: `${clave}-taller`,

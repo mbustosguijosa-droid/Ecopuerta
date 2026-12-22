@@ -22,7 +22,7 @@ export default function Pasos() {
   const escena = useRef<HTMLDivElement>(null)
   const tiempos = useRef<number[]>([])
   const [p, setP] = useState(quieto ? ULTIMO : 0)
-  const [cual, setCual] = useState<Clave>('castellana')
+  const [cual, setCual] = useState<Clave>('seguridad')
   const [ancho, setAncho] = useState(100)
   const [abierta, setAbierta] = useState(true)
 
@@ -68,16 +68,14 @@ export default function Pasos() {
     </button>
   )
   return (
-    <section id="pasos" className="pasos" data-tono="claro" aria-labelledby="pas-t">
-      <h2 id="pas-t" className="s-titulo">{cuida('Del hueco a tu puerta')}</h2>
-      <div ref={escena} className="obra" data-tono="sala" data-paso={p} data-abierta={(montada && abierta) || undefined} style={{ '--an': ancho / 100 } as CSSProperties} role="group" aria-label="Elige una puerta y síguela en los cuatro pasos">
-        <i className="obra-suelo" aria-hidden="true" />
-        <div className="obra-fila">
+    <section id="pasos" className="pasos" data-tono="sala" tabIndex={-1} aria-labelledby="pas-t">
+      <div ref={escena} className="obra" data-paso={p} data-abierta={(montada && abierta) || undefined} style={{ '--an': ancho / 100 } as CSSProperties}>
+        <i className="pared" aria-hidden="true" />
+        <h2 id="pas-t" className="s-titulo">{cuida('Del hueco a tu puerta')}</h2>
+        <div className="obra-fila" role="group" aria-label="Elige una puerta y síguela en los cuatro pasos">
           {PUERTAS.slice(0, 2).map(espera)}
           <div className="vano">
             <div className="vano-hueco">
-              <i className="vano-charco" aria-hidden="true" />
-              <i className="vano-marco" aria-hidden="true" />
               <div className="vano-dentro" aria-hidden="true">
                 <i className="vano-luz" />
                 <img key={cual} className="vano-idea" src={elegida.hoja} alt="" />
@@ -87,6 +85,7 @@ export default function Pasos() {
                   <i className="canto" />
                 </div>
               </div>
+              <i className="vano-marco" aria-hidden="true" />
               <i className="cinta cinta-alto" aria-hidden="true" />
               <i className="cinta cinta-ancho" aria-hidden="true" />
               <button type="button" className="vano-abrir" disabled={!montada} aria-expanded={abierta} aria-label={abierta ? 'Cerrar la puerta' : 'Abrir la puerta'} title={abierta ? 'Cerrar la puerta' : 'Abrir la puerta'} onClick={() => setAbierta(!abierta)}><i aria-hidden="true" /></button>
@@ -99,18 +98,21 @@ export default function Pasos() {
           {PUERTAS.slice(2).map(espera)}
         </div>
       </div>
-      <ol>
-        {PASOS.map((x, k) => (
-          <li key={x.n}>
-            <h3 className="s-pieza">
-              <button type="button" aria-current={k === p ? 'step' : undefined} data-hecho={k < p || undefined} onClick={() => ir(k)}>
-                <span className="s-paso-puerta" aria-hidden="true"><i /></span>{x.n}
-              </button>
-            </h3>
-            <p className="s-texto">{x.t}</p>
-          </li>
-        ))}
-      </ol>
+      <div className="obra-pasos">
+        <i className="obra-charco" aria-hidden="true" />
+        <ol>
+          {PASOS.map((x, k) => (
+            <li key={x.n}>
+              <h3 className="s-pieza">
+                <button type="button" aria-current={k === p ? 'step' : undefined} data-hecho={k < p || undefined} onClick={() => ir(k)}>
+                  <span className="s-paso-puerta" aria-hidden="true"><i /></span>{x.n}
+                </button>
+              </h3>
+              <p className="s-texto">{x.t}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   )
 }

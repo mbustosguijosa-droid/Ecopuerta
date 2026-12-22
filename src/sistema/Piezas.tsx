@@ -52,13 +52,17 @@ export function Resumen({ filas, cambiar }: { filas: { n: string; v: ReactNode; 
 
 const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** Diálogo que gira sobre su canto izquierdo, como una hoja. Se cierra con Escape, fuera o con el botón. */
-export function Dialogo({ abierto, cerrar, titulo, children, acciones, clase = '' }: {
+/**
+ * Diálogo que gira sobre su canto izquierdo, como una hoja. Se cierra con Escape, fuera o con el botón.
+ * Con `sala` es una habitación a pantalla completa, sin cabecera ni pie: lo de dentro lo pone todo, también el botón de cerrar.
+ */
+export function Dialogo({ abierto, cerrar, titulo, children, acciones, sala, clase = '' }: {
   abierto: boolean
   cerrar: () => void
   titulo: string
   children: ReactNode
   acciones?: ReactNode
+  sala?: boolean
   clase?: string
 }) {
   const d = useRef<HTMLDialogElement>(null)
@@ -70,29 +74,29 @@ export function Dialogo({ abierto, cerrar, titulo, children, acciones, clase = '
       if (!e.open) e.showModal()
       e.dataset.ver = ''
       document.documentElement.classList.add('s-quieta')
-      if (!quieto()) h.animate([{ transform: 'rotateY(-62deg)', opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }], { duration: HOJA, easing: ABRIR })
+      if (!quieto()) h.animate(sala ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'rotateY(-62deg)', opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: 'none', opacity: 1 }], { duration: sala ? 240 : HOJA, easing: ABRIR })
       return () => document.documentElement.classList.remove('s-quieta')
     }
     if (!e.open) return
     delete e.dataset.ver
     if (quieto()) return e.close()
-    const a = h.animate([{ transform: 'none', opacity: 1 }, { transform: 'rotateY(-50deg)', opacity: 0 }], { duration: HOJA * 0.6, easing: CERRAR, fill: 'forwards' })
+    const a = h.animate(sala ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: 'rotateY(-50deg)', opacity: 0 }], { duration: sala ? 200 : HOJA * 0.6, easing: CERRAR, fill: 'forwards' })
     a.onfinish = () => {
       e.close()
       a.cancel()
     }
     return () => a.cancel()
-  }, [abierto])
+  }, [abierto, sala])
   return (
     <dialog
       ref={d} className={`s-dialogo ${clase}`} aria-label={titulo}
       onCancel={(e) => { e.preventDefault(); cerrar() }}
       onClick={(e) => e.target === e.currentTarget && cerrar()}
     >
-      <div ref={hoja} className="s-dialogo-hoja" data-tono="claro">
-        <div className="s-dialogo-cab"><h2 className="s-pieza">{titulo}</h2><BotonIcono n="cerrar" nombre="Cerrar" onClick={cerrar} /></div>
+      <div ref={hoja} className="s-dialogo-hoja" data-tono={sala ? 'noche' : 'claro'}>
+        {sala ? children : <><div className="s-dialogo-cab"><h2 className="s-pieza">{titulo}</h2><BotonIcono n="cerrar" nombre="Cerrar" onClick={cerrar} /></div>
         <div className="s-dialogo-cuerpo">{children}</div>
-        <div className="s-dialogo-pie">{acciones ?? <Boton onClick={cerrar}>Entendido</Boton>}</div>
+        <div className="s-dialogo-pie">{acciones ?? <Boton onClick={cerrar}>Entendido</Boton>}</div></>}
       </div>
     </dialog>
   )

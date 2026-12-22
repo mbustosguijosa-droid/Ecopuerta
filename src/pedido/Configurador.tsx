@@ -161,7 +161,7 @@ export default function Configurador({ mundo, inicial, cerrar }: { mundo: Mundo;
             {/* En el resumen, el botón principal lo pone Solicitud: siempre está a mano, sin bajar */}
             <div ref={setPie} className="p-sigue">{paso < 4 && <Boton ancho onClick={() => ir(paso + 1)}>{SIGUE[paso]}</Boton>}</div>
           </div>
-          {!REGLAS.confirmado && fase !== 'revision' && fase !== 'enviado' && <p className="s-menor p-provisional"><Icono n="aviso" t={18} />Medidas y opciones por confirmar con el taller</p>}
+          {!REGLAS.confirmado && fase !== 'revision' && fase !== 'enviado' && <p className="s-menor p-provisional"><Icono n="aviso" t={18} /><span>Medidas y opciones por confirmar<span className="p-ancha"> con el taller</span></span></p>}
         </div>
       </section>
     </div>

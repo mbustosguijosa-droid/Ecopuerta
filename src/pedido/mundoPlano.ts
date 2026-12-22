@@ -24,8 +24,8 @@ export function crearMundoPlano(caja: HTMLElement, alCambiar?: (i: number) => vo
   const puerta = document.createElement('div')
   fondo.setAttribute('aria-hidden', 'true')
   Object.assign(fondo.style, { position: 'absolute', inset: '0', overflow: 'hidden', perspective: '1400px' })
-  Object.assign(cerco.style, { position: 'absolute', background: 'linear-gradient(90deg,#8a4a2a,#ffdcc4 70%,#fff3e8)', transition: giraEn('transform', 'left', 'top') })
-  Object.assign(puerta.style, { width: '100%', height: '100%', transition: giraEn('transform'), boxShadow: '18px 22px 50px rgb(4 26 34/.42)' })
+  Object.assign(cerco.style, { position: 'absolute', background: 'linear-gradient(90deg,#2f7f68,#e1f09c 70%,#fbfde9)', transition: giraEn('transform', 'left', 'top') })
+  Object.assign(puerta.style, { width: '100%', height: '100%', transition: giraEn('transform'), boxShadow: '18px 22px 50px rgb(4 30 23/.42)' })
   cerco.append(puerta)
   fondo.append(cerco)
   caja.append(fondo)
@@ -97,7 +97,7 @@ export function crearMundoPlano(caja: HTMLElement, alCambiar?: (i: number) => vo
       await im.decode()
       const c = Object.assign(document.createElement('canvas'), { width: ancho, height: alto })
       const x = c.getContext('2d')!
-      x.fillStyle = '#e9edee'
+      x.fillStyle = '#e8f1ec'
       x.fillRect(0, 0, ancho, alto)
       x.drawImage(im, 0, 0)
       return new Promise((si, no) => c.toBlob((b) => (b ? si(b) : no(new Error('Sin imagen'))), 'image/jpeg', 0.9))

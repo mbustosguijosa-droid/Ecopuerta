@@ -1,14 +1,16 @@
 /* Variables de Ecopuerta. Todo color, tamaño y movimiento de la web sale de aquí. */
 :root{
-  /* Un solo tono, el petróleo, en cinco profundidades; y la luz que sale por la puerta */
-  --s-noche:#072732;      /* tinta y sombra; nunca fondo de sección */
-  --s-hondo:#0f3c4b;      /* fachada, final de página */
-  --s-petroleo:#1b5668;   /* paredes de dentro, panel del configurador */
-  --s-medio:#316f82;      /* campos y piezas sobre petróleo */
-  --s-bruma:#d9e7ec;      /* campos y piezas sobre claro */
-  --s-yeso:#f1f7f9;       /* secciones de lectura */
-  --s-luz:#ffc19a;        /* luz de dentro: acción y elegido */
-  --s-luz-viva:#ffd3b6;
+  /* Un solo tono, el verde de la casa, de la noche a la mañana; y el brote, que es lo que se toca */
+  --s-noche:#06281f;      /* tinta y sombra */
+  --s-hondo:#0b4638;      /* fachada de noche, suelos */
+  --s-dentro:#14614c;     /* paredes de dentro */
+  --s-medio:#2f7f68;      /* piezas sobre pared oscura */
+  --s-salvia:#c3dfcf;     /* el taller de día */
+  --s-bruma:#d5ebe0;      /* piezas sobre claro */
+  --s-yeso:#eef7f1;       /* la sala clara */
+  --s-luz:#e1f09c;        /* brote: acción y elegido */
+  --s-luz-viva:#edf7bd;
+  --s-lampara:#ffe3b0;    /* lo único cálido, aparte de la madera: una lámpara encendida */
 
   /* Letra: seis tamaños */
   --s-familia:"Ecopuerta Cifras","Commissioner Variable","Commissioner sustituta",sans-serif;
@@ -16,13 +18,13 @@
   --s-t-portada:clamp(3.25rem,1.35rem + 7.6vw,8.25rem);
   --s-t-titulo:clamp(2.375rem,1.55rem + 3.4vw,4.75rem);
   --s-t-pieza:clamp(1.5rem,1.33rem + .72vw,2rem);
-  --s-t-entradilla:clamp(1.1875rem,1.09rem + .42vw,1.4375rem);
-  --s-t-texto:1.0625rem;
-  --s-t-menor:.9375rem;
+  --s-t-entradilla:clamp(1.1875rem,1.06rem + .52vw,1.5rem);
+  --s-t-texto:clamp(1.0625rem,1.02rem + .16vw,1.1875rem);
+  --s-t-menor:clamp(.9375rem,.91rem + .1vw,1rem);
 
   /* Espacio: pasos de 8. El aire entre secciones es uno solo */
   --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:72px;
-  --s-aire:clamp(80px,11vw,176px);
+  --s-aire:clamp(80px,9vw,152px);
   --s-lado:clamp(20px,4.5vw,80px);
   --s-medianil:clamp(12px,1.7vw,28px);
   --s-ancho:1680px;
@@ -32,8 +34,8 @@
   --s-r-pieza:6px;--s-r-hoja:10px;--s-r-panel:16px;
 
   /* Sombras: caen a la derecha y abajo, como en la escena */
-  --s-sombra-hoja:6px 10px 24px rgb(4 26 34/.28);
-  --s-sombra-panel:18px 28px 70px rgb(4 26 34/.42);
+  --s-sombra-hoja:6px 10px 24px rgb(4 30 23/.28);
+  --s-sombra-panel:18px 28px 70px rgb(4 30 23/.42);
 
   /* Movimiento: tres duraciones y tres curvas (ver movimiento.ts) */
   --s-gesto:180ms;        /* manilla, cerrojo, pulsación */
@@ -47,28 +49,29 @@
 
 /* Tonos: cada sección lleva uno y los componentes se adaptan solos */
 :root,[data-tono=noche],[data-tono=escena],[data-tono=sala]{
-  --s-fondo:var(--s-hondo);--s-texto:#fff;--s-suave:#b9d3dc;--s-linea:rgb(255 255 255/.2);--s-borde:#8fb3bf;
-  --s-campo:#1b5061;--s-campo-encima:#235c6e;
-  --s-accion:var(--s-luz);--s-accion-encima:var(--s-luz-viva);--s-accion-texto:var(--s-noche);--s-rendija:#fff5ec;
-  --s-segunda:#1f5567;--s-segunda-encima:#296377;--s-segunda-rendija:var(--s-luz);
-  --s-elegido:var(--s-luz);--s-foco:var(--s-luz);--s-error:#ffbdb3;
+  --s-fondo:var(--s-hondo);--s-texto:#fff;--s-suave:#bfdccd;--s-linea:rgb(255 255 255/.2);--s-borde:#8dbba6;
+  --s-campo:#0a3a2e;--s-campo-encima:#0c4435;
+  --s-accion:var(--s-luz);--s-accion-encima:var(--s-luz-viva);--s-accion-texto:var(--s-noche);--s-rendija:#fbfde9;
+  --s-segunda:#1c6450;--s-segunda-encima:#257560;--s-segunda-rendija:var(--s-luz);
+  --s-elegido:var(--s-luz);--s-foco:var(--s-luz);--s-error:#ffc4b8;
 }
 /* Sobre la escena 3D la pared cambia: el segundo botón es más claro que todas ellas */
-[data-tono=escena]{--s-suave:#dfecf1;--s-segunda:#366e82;--s-segunda-encima:#326779}
-[data-tono=sala]{--s-fondo:var(--s-petroleo);--s-suave:#cbdfe6;--s-borde:#a5c4ce;--s-campo:#124353;--s-campo-encima:#0f3c4b;--s-segunda:#123f4e;--s-segunda-encima:#0f3846}
-[data-tono=claro]{
-  --s-fondo:var(--s-yeso);--s-texto:var(--s-noche);--s-suave:#395b68;--s-linea:rgb(7 39 50/.16);--s-borde:#5f818e;
+[data-tono=escena]{--s-suave:#dcefe4;--s-segunda:#2f7860;--s-segunda-encima:#286b55}
+[data-tono=sala]{--s-fondo:#0d4f3e;--s-suave:#c9e3d6;--s-borde:#97c3af;--s-campo:#0a3a2e;--s-campo-encima:#083227;--s-segunda:#1b6450;--s-segunda-encima:#23735d}
+[data-tono=claro],[data-tono=salvia]{
+  --s-fondo:var(--s-yeso);--s-texto:var(--s-noche);--s-suave:#355c4d;--s-linea:rgb(6 40 31/.16);--s-borde:#5b8573;
   --s-campo:#fff;--s-campo-encima:#fff;
-  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-petroleo);--s-accion-texto:#fff;--s-rendija:var(--s-luz);
-  --s-segunda:var(--s-bruma);--s-segunda-encima:#cbdde4;--s-segunda-rendija:var(--s-luz);
-  --s-elegido:var(--s-petroleo);--s-foco:var(--s-petroleo);--s-error:#9e231e;
+  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-dentro);--s-accion-texto:#fff;--s-rendija:var(--s-luz);
+  --s-segunda:#cfe6da;--s-segunda-encima:#c0dccd;--s-segunda-rendija:var(--s-luz);
+  --s-elegido:var(--s-dentro);--s-foco:var(--s-dentro);--s-error:#9e231e;
 }
+[data-tono=salvia]{--s-fondo:var(--s-salvia);--s-suave:#274e40;--s-borde:#47705e;--s-segunda:#e3f1e8;--s-segunda-encima:#eef7f1}
 [data-tono=luz]{
-  --s-fondo:#ffcdae;--s-texto:var(--s-noche);--s-suave:#4c3a38;--s-linea:rgb(7 39 50/.2);--s-borde:#7a5a4c;
-  --s-campo:#ffe6d6;--s-campo-encima:#ffeee3;
-  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-petroleo);--s-accion-texto:#fff;--s-rendija:#fff5ec;
-  --s-segunda:#ffdfca;--s-segunda-encima:#ffe9da;--s-segunda-rendija:#fff;
+  --s-fondo:var(--s-luz);--s-texto:var(--s-noche);--s-suave:#36502c;--s-linea:rgb(6 40 31/.2);--s-borde:#5e7440;
+  --s-campo:#f4fad3;--s-campo-encima:#f9fce5;
+  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-dentro);--s-accion-texto:#fff;--s-rendija:#fbfde9;
+  --s-segunda:#eff7c4;--s-segunda-encima:#f6fbdb;--s-segunda-rendija:#fff;
   --s-elegido:var(--s-hondo);--s-foco:var(--s-hondo);--s-error:#8d1a17;
 }
 [data-tono]{color:var(--s-texto)}
-[data-tono=noche],[data-tono=sala],[data-tono=claro],[data-tono=luz]{background-color:var(--s-fondo)}
+[data-tono=noche],[data-tono=sala],[data-tono=claro],[data-tono=salvia],[data-tono=luz]{background-color:var(--s-fondo)}

@@ -39,11 +39,11 @@ const tabla = (f: [string, string][]) => `<table>${f.map(([a, b]) => `<tr><th sc
 const ESTILO = `
 @page{size:A4;margin:0}
 *{box-sizing:border-box;margin:0}
-html{background:#dfe4e5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{font:10.5pt/1.45 "Helvetica Neue",Arial,sans-serif;color:#1b2a30}
+html{background:#dfe8e3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:10.5pt/1.45 "Helvetica Neue",Arial,sans-serif;color:#17302a}
 .hoja{position:relative;width:210mm;height:297mm;margin:8mm auto;padding:14mm 15mm 12mm;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 @media print{html{background:#fff}.hoja{margin:0;break-after:page}.hoja:last-child{break-after:auto}}
-header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4mm;border-bottom:.6mm solid #1b2a30}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4mm;border-bottom:.6mm solid #17302a}
 h1{font-size:19pt;line-height:1.1;letter-spacing:-.01em}
 header p{text-align:right}header b{display:block;font-size:14pt;font-variant-numeric:tabular-nums}
 .prueba{margin-top:4mm;padding:3mm 4mm;background:#a3271f;color:#fff;font-size:13pt;font-weight:700;text-align:center}
@@ -54,17 +54,17 @@ header p{text-align:right}header b{display:block;font-size:14pt;font-variant-num
 .hoja:last-child{height:auto;min-height:297mm;overflow:visible}
 .cuerpo{display:grid;grid-template-columns:auto 1fr;gap:9mm;margin-top:5mm;flex:1;min-height:0}
 .cuerpo svg{display:block;max-width:none}
-figcaption{margin-top:2mm;font-size:8.5pt;color:#4d5d64;max-width:76mm}
+figcaption{margin-top:2mm;font-size:8.5pt;color:#4a6056;max-width:76mm}
 h2{font-size:12.5pt;margin-bottom:1.5mm}
 table{width:100%;border-collapse:collapse}
-th,td{padding:1.7mm 0;border-bottom:.2mm solid #c5cfd2;text-align:left;vertical-align:top}
-th{width:46%;padding-right:3mm;font-weight:400;color:#4d5d64}td{font-weight:700;overflow-wrap:anywhere}
+th,td{padding:1.7mm 0;border-bottom:.2mm solid #c3d0c9;text-align:left;vertical-align:top}
+th{width:46%;padding-right:3mm;font-weight:400;color:#4a6056}td{font-weight:700;overflow-wrap:anywhere}
 .foto{display:block;margin:0 auto 4mm;max-width:100%;max-height:74mm;object-fit:contain}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10mm;margin-top:8mm}
 .planta svg{display:block;width:100%;height:auto}
-.obs{margin-top:8mm}.obs p{white-space:pre-wrap;overflow-wrap:anywhere;padding:3mm;border:.2mm solid #8b999e;min-height:26mm;font-size:9.5pt;line-height:1.35}
+.obs{margin-top:8mm}.obs p{white-space:pre-wrap;overflow-wrap:anywhere;padding:3mm;border:.2mm solid #87998f;min-height:26mm;font-size:9.5pt;line-height:1.35}
 .avisos{margin-top:8mm;padding-left:5mm}.avisos li{margin-bottom:1.2mm}
-footer{margin-top:auto;padding-top:3mm;border-top:.2mm solid #8b999e;font-size:8.5pt;color:#4d5d64;display:flex;justify-content:space-between}`
+footer{margin-top:auto;padding-top:3mm;border-top:.2mm solid #87998f;font-size:8.5pt;color:#4a6056;display:flex;justify-content:space-between}`
 
 /** Documento HTML completo de dos A4: sin guiones, sin peticiones de red y con la letra del sistema. */
 export function ficha({ diseno: d, contacto: c, referencia, fecha, imagen }: DatosFicha): string {

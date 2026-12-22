@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { LogoMark } from '../Logo'
 
-export type Tono = 'escena' | 'noche' | 'sala' | 'claro' | 'luz'
+export type Tono = 'escena' | 'noche' | 'sala' | 'claro' | 'salvia' | 'luz'
 /**
  * Cabecera fija. Toma el tono de la sección que tiene debajo (la que lleve `data-tono`);
  * sobre la escena 3D va sin fondo. En móvil el menú es una puerta que se abre desde la derecha.
  */
-export function Cabecera({ enlaces, accion, ahora, tono, alInicio = '#inicio' }: {
+export function Cabecera({ enlaces, accion, pie, ahora, tono, alInicio = '#inicio' }: {
   enlaces: { n: string; href: string }[]
   accion?: ReactNode
+  /** Solo en el menú del móvil, al final: cómo escribir y las redes */
+  pie?: ReactNode
   /** href de la sección actual */
   ahora?: string
   /** Fuerza un tono; si falta, se deduce al bajar */
@@ -70,6 +72,7 @@ export function Cabecera({ enlaces, accion, ahora, tono, alInicio = '#inicio' }:
       <nav ref={nav} id="s-menu" aria-label="Principal">
         <ul>{enlaces.map((e) => <li key={e.href}><a href={e.href} aria-current={e.href === ahora ? 'true' : undefined} onClick={() => setMenu(false)}>{e.n}</a></li>)}</ul>
         {accion && <div className="s-cabecera-accion" onClick={() => setMenu(false)}>{accion}</div>}
+        {pie && <div className="s-cabecera-pie">{pie}</div>}
       </nav>
     </header>
   )

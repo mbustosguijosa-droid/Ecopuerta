@@ -1,14 +1,14 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { Mundo } from './mundo/api'
 import type { Modelo } from './pedido/tipos'
-import type { Clave } from './datos'
+import { CORREO, FACEBOOK, INSTAGRAM, carta, type Clave } from './datos'
 import Escena, { FILA } from './secciones/Escena'
 import Hacemos from './secciones/Hacemos'
 import Pasos from './secciones/Pasos'
 import Taller from './secciones/Taller'
 import Correo from './secciones/Correo'
 import Foto from './secciones/Foto'
-import { Boton, Cabecera } from './sistema'
+import { Boton, Cabecera, Enlace } from './sistema'
 import { COMO_LA_FOTO } from './mundo/fila'
 import { Red } from './Red'
 import { inerte, quieto } from './util'
@@ -139,7 +139,8 @@ export default function App() {
   return (
     <>
       {dentro && <a className="saltar s-boton-icono" href="#hacemos">Saltar a qué hacemos</a>}
-      {dentro && !modelo && <Cabecera enlaces={ENLACES} accion={<Boton corto onClick={() => configurar('entrada')}>Haz tu puerta</Boton>} />}
+      {dentro && !modelo && <Cabecera enlaces={ENLACES} accion={<Boton corto onClick={() => configurar('entrada')}>Haz tu puerta</Boton>}
+        pie={<><Enlace icono="correo" href={carta('Hola, Ecopuerta')}>{CORREO}</Enlace><Enlace icono="instagram" href={INSTAGRAM} target="_blank" rel="noreferrer">Instagram</Enlace><Enlace icono="facebook" href={FACEBOOK} target="_blank" rel="noreferrer">Facebook</Enlace></>} />}
       <main>
         {dentro && <h1 className="s-oculto">Ecopuerta Factory, puertas hechas a tu medida</h1>}
         <Escena dentro={dentro} alEntrar={entrar} alMundo={setMundo} configurar={configurar} verFoto={verFoto} tapada={!!modelo} />
@@ -151,7 +152,7 @@ export default function App() {
         </div>
       </main>
       {modelo && mundo && <Red key={vez} volver={cerrar}><Suspense><Configurador mundo={mundo} inicial={modelo} cerrar={cerrar} /></Suspense></Red>}
-      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} />}
+      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} cambiar={setFoto} />}
     </>
   )
 }

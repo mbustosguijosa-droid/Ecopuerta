@@ -34,7 +34,11 @@ export function PasoDiseno({ d, cambia }: Props) {
   const tope = r.filas
   // En el móvil los diseños van en fila: que se vea el elegido
   const caja = useRef<HTMLDivElement>(null)
-  useEffect(() => { caja.current!.querySelector(':checked')?.closest('label')?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [])
+  useEffect(() => {
+    const l = caja.current!.querySelector(':checked')?.closest('label')
+    // Solo se corre la fila: el panel se queda arriba, con su título
+    if (l?.parentElement) l.parentElement.scrollLeft = l.offsetLeft - (l.parentElement.clientWidth - l.clientWidth) / 2
+  }, [])
   return (
     <>
       <div ref={caja}><Opciones nombre="Elige un diseño" valor={d.modelo} alCambiar={(modelo) => cambia({ modelo })}

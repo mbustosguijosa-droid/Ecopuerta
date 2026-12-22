@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { CORREO, FACEBOOK, INSTAGRAM, carta } from '../datos'
 import abierta from '../fotos/abierta.webp'
 import abiertaMovil from '../fotos/abierta-movil.webp'
+import cartel from '../fotos/cartel.webp'
+import cartelMovil from '../fotos/cartel-movil.webp'
 import { LogoMark } from '../Logo'
 import { Boton, Enlace, cuida } from '../sistema'
 import { quieto } from '../util'
 
 export default function Correo({ configurar }: { configurar: () => void }) {
   const [copiado, setCopiado] = useState(false)
-  const fondo = useRef<HTMLElement>(null)
+  const fondo = useRef<HTMLDivElement>(null)
   const [vista, setVista] = useState(quieto)
-  // La última puerta se abre una vez, al llegar: de una rendija de luz a la fachada entera
+  // La última puerta se abre una vez, al llegar: es la misma fachada de la portada, en el mismo sitio
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return
@@ -31,7 +33,10 @@ export default function Correo({ configurar }: { configurar: () => void }) {
   }
   return (
     <section id="correo" className="correo" data-tono="noche" tabIndex={-1} aria-labelledby="cor-t">
-      <picture ref={fondo} className="correo-fondo" aria-hidden="true" data-abierta={vista || undefined}><source media="(max-width:899px)" srcSet={abiertaMovil} /><img src={abierta} alt="" loading="lazy" /></picture>
+      <div ref={fondo} className="correo-fondo" aria-hidden="true" data-abierta={vista || undefined}>
+        <picture><source media="(max-width:599px)" srcSet={abiertaMovil} /><img src={abierta} alt="" loading="lazy" /></picture>
+        <picture><source media="(max-width:599px)" srcSet={cartelMovil} /><img className="correo-cerrada" src={cartel} alt="" loading="lazy" /></picture>
+      </div>
       <h2 id="cor-t" className="s-titulo">{cuida('La puerta está abierta')}</h2>
       <p className="s-entradilla">Cuéntanos qué necesitas. Si puedes, manda una foto del hueco y unas medidas aproximadas.</p>
       <a id="dir" className="correo-dir" href={carta('Hola, Ecopuerta')}>{CORREO}</a>
@@ -39,7 +44,7 @@ export default function Correo({ configurar }: { configurar: () => void }) {
         <Boton icono="correo" href={carta('Hola, Ecopuerta')}>Escribir un correo</Boton>
         <Boton segundo icono={copiado ? 'visto' : 'copiar'} onClick={copiar}><span aria-live="polite">{copiado ? 'Dirección copiada' : 'Copiar la dirección'}</span></Boton>
       </div>
-      <p className="s-texto"><Enlace icono="puerta" onClick={configurar}>O diseña tu puerta y envíanosla</Enlace></p>
+      <Enlace icono="puerta" onClick={configurar}>O diseña tu puerta y envíanosla</Enlace>
       <footer className="s-menor">
         <span className="correo-marca"><LogoMark className="s-logo" />Ecopuerta Factory, desde 2007</span>
         <Enlace icono="instagram" href={INSTAGRAM} target="_blank" rel="noreferrer">Instagram</Enlace>

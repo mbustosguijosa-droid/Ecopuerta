@@ -16,7 +16,8 @@
 .p-vistas{right:50%;bottom:24px;margin-right:6px}
 .p-juego{left:50%;bottom:24px;margin-left:6px}
 
-.p-panel{display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:var(--s-sombra-panel);transform-origin:0 50%;animation:p-gira var(--s-hoja) var(--s-abrir) backwards}
+/* El panel es una puerta lacada más: su paño, su moldura y una lámpara encima */
+.p-panel{background:linear-gradient(rgb(11 70 55/.58) 0 0),var(--s-fondo) url(../salas/noche.webp) -64px 100%/auto 100% no-repeat;display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:var(--s-sombra-panel);transform-origin:0 50%;animation:p-gira var(--s-hoja) var(--s-abrir) backwards}
 /* Todo gira sobre su canto izquierdo, como una hoja */
 @keyframes p-gira{from{transform:perspective(1400px) rotateY(34deg);opacity:0}}
 .p-panel .s-pasos{flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--s-linea)}
@@ -27,7 +28,9 @@
 .p-paso .s-enlace{font-size:inherit}
 .p-porque{margin-top:12px}
 /* Cinco diseños en una fila: se comparan de un vistazo */
-@media(min-width:900px){.p .s-con-imagen{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:900px){.p .s-con-imagen{grid-template-columns:repeat(5,minmax(0,1fr))}
+  /* Las seis maderas, en una fila; los cinco lacados también */
+  .p .s-muestras{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 6px}.p .s-muestra .s-hueco{height:84px;margin:6px 5px}}
 
 .p-mano{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:12px 20px;align-items:center}
 .p-mano .s-grupo{grid-column:1/-1}
@@ -76,10 +79,13 @@
   .p-paso{gap:20px}
   .p-nota p{padding:10px 20px}
   .p-pie{padding:10px 20px max(10px,env(safe-area-inset-bottom));gap:8px}
+  .p-ancha{display:none}
   .p-mandos .s-boton{font-size:1rem}
-  .p-mandos .s-boton-hoja{min-height:50px;padding-left:18px}
+  .p-mandos>.s-boton .s-boton-hoja{padding-inline:14px 10px;gap:8px}
+  .p-mandos .s-boton-hoja{min-height:50px}
   .p .s-con-imagen .s-opcion{flex-basis:76px}
   .p .s-muestras{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+  .p-panel{background-size:auto,auto 150%;background-position:0 0,24% 100%}
   .p-mano{grid-template-columns:minmax(0,1fr) 132px}
 }
 /* Móvil tumbado: otra vez de lado a lado, con el panel más estrecho */
@@ -99,3 +105,4 @@
   .p-juego span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(max-width:899px){.p .s-resumen>div{grid-template-columns:minmax(8.6em,.9fr) 1fr auto;column-gap:10px}}
+@media(max-width:379px){.p-mandos>.s-boton svg{display:none}.p-mandos>.s-boton .s-boton-hoja{padding-inline:14px}}

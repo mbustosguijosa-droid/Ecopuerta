@@ -39,7 +39,7 @@ def trae(n):
 M = lambda k: bpy.data.materials[k]
 def cam(p, a, f=85, ap=None):
     c = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(c); c.location = p; c.data.lens = f
-    c.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); s.camera = c
+    c.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); s.camera = c; c.data.sensor_fit = 'HORIZONTAL'
     if ap: c.data.dof.use_dof = True; c.data.dof.focus_distance = (Vector(a) - Vector(p)).length; c.data.dof.aperture_fstop = ap
 def luz(p, a, e, t, c='#ffffff'):
     l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = t; l.color = lin(c)[:3]
@@ -59,12 +59,12 @@ def perfil(caja_, color, metal, rug, camaras, x0=0):
 
 if cual == 'herrajes':
     trae('entrada'); madera(M('marco'), '#a5522b', '#4a1a0c', .3, 1); madera(M('moldura'), '#c07338', '#6e3214', .3, 1)
-    cam((-.02, -1.0, 1.18), (.565, -.03, .95), 90, 4); luz((-1.2, -1.4, 2.2), (.5, 0, .95), 38, .8, '#fff0dc'); luz((1.6, -1, 1), (.5, 0, .95), 10, .6, '#cfe2ff')
+    cam((-.02, -1.0, 1.18), (.565, -.03, .95), 90, 4); luz((-1.2, -1.4, 2.2), (.5, 0, .95), 38, .8, '#fff0dc'); luz((1.6, -1, 1), (.5, 0, .95), 10, .6, '#d6f0e2')
 elif cual == 'barnizado':
     trae('castellana'); madera(M('marco'), '#eebb70', '#a5601f', .22, 0, 1.17); madera(M('panel'), '#a5522b', '#4a1a0c', .2, 1, 1.17)
-    cam((1.35, -1.75, 1.45), (.46, 0, 1.12), 85, 6); luz((-1.4, -1.4, 2.4), (.4, 0, 1.1), 70, .9, '#fff0dc'); luz((1.8, -1, .6), (.4, 0, 1.1), 14, .8, '#cfe2ff')
+    cam((1.35, -1.75, 1.45), (.46, 0, 1.12), 85, 6); luz((-1.4, -1.4, 2.4), (.4, 0, 1.1), 70, .9, '#fff0dc'); luz((1.8, -1, .6), (.4, 0, 1.1), 14, .8, '#d6f0e2')
 elif cual == 'montaje':
-    trae('castellana'); madera(M('marco'), '#f2c987', '#b9742f', .35); madera(M('panel'), '#a5522b', '#4a1a0c', .35, 1); pared('#c7dacb', -.02)
+    trae('castellana'); madera(M('marco'), '#f2c987', '#b9742f', .35); madera(M('panel'), '#a5522b', '#4a1a0c', .35, 1); pared('#a9cdb9', -.02)
     e = bpy.data.objects.new('e', None); s.collection.objects.link(e); e.location = (.86, -.0225, 0); bpy.context.view_layer.update()
     for o in list(s.objects):
         if o.get('grupo') == 'hoja': o.parent = e; o.matrix_parent_inverse = e.matrix_world.inverted()
@@ -72,11 +72,11 @@ elif cual == 'montaje':
     cam((-.85, -2.0, 1.9), (.72, -.2, 1.62), 70, 6); luz((-1.6, -2.2, 2.8), (.7, 0, 1.6), 110, 1, '#fff0dc')
 else:
     pvc = cual == 'pvc'
-    pared('#bfd5e6' if pvc else '#e3b79f', .6); bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, -.0002)); q = bpy.data.materials.new('s'); liso(q, '#bfd5e6' if pvc else '#e3b79f', 0, .8); bpy.context.object.data.materials.append(q)
+    pared('#2f7f68' if pvc else '#b4d6c4', .6); bpy.ops.mesh.primitive_plane_add(size=6, location=(0, 0, -.0002)); q = bpy.data.materials.new('s'); liso(q, '#2f7f68' if pvc else '#b4d6c4', 0, .8); bpy.context.object.data.materials.append(q)
     if pvc: perfil((.07, .062, .34), '#f6f6f3', 0, .28, 4); perfil((.07, .078, .3), '#f6f6f3', 0, .28, 3, .1)
     else: perfil((.05, .045, .34), '#b9bec2', 1, .32, 2); perfil((.05, .09, .3), '#2c3033', .8, .42, 2, .085)
     cam((-.24, -.42, .27), (.075, .07, .035), 75, 8); luz((-.6, -.5, .9), (.07, .1, 0), 9, .4, '#fff0dc'); luz((.8, -.3, .4), (.07, .1, 0), 3, .4)
-s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = lin('#dfe8ea'); s.world.node_tree.nodes['Background'].inputs[1].default_value = .55
-s.render.engine = 'CYCLES'; s.cycles.samples = 72; s.cycles.use_denoising = True; s.render.resolution_x = s.render.resolution_y = 880
+s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = lin('#e2efe8'); s.world.node_tree.nodes['Background'].inputs[1].default_value = .55
+s.render.engine = 'CYCLES'; s.cycles.samples = 72; s.cycles.use_denoising = True; s.render.resolution_x = 800; s.render.resolution_y = 1200  # la proporción del hueco de los arcos
 s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
 s.render.filepath = SAL; bpy.ops.render.render(write_still=True); print('LISTO')

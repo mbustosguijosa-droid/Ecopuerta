@@ -97,7 +97,7 @@ const n1 = (v: number) => Math.round(v * 10) / 10
 type Pinta = { linea?: boolean; tinta?: string }
 
 /** La hoja de frente, en milímetros, con el origen arriba a la izquierda. Solo lleva números y colores nuestros. */
-export function hoja(d: Diseno, { linea = false, tinta = '#1b2a30' }: Pinta = {}): string {
+export function hoja(d: Diseno, { linea = false, tinta = '#17302a' }: Pinta = {}): string {
   const H = d.alto
   let s = ''
   const rect = (x: number, y: number, w: number, h: number, extra: string) => (s += `<rect x="${n1(x)}" y="${n1(H - y - h)}" width="${n1(w)}" height="${n1(h)}" ${extra}/>`)
@@ -172,7 +172,7 @@ export const miniatura = (d: Diseno) => `<svg xmlns="http://www.w3.org/2000/svg"
 /** Alzado acotado a escala exacta: 1:escala si se imprime al 100 %. */
 export function alzado(d: Diseno, escala = 20): string {
   const { ancho: W, alto: H } = d
-  const t = '#1b2a30'
+  const t = '#17302a'
   const [iz, ar, de, ab] = [330, 60, 60, 300]
   const [a, b] = [W + iz + de, H + ar + ab]
   const l = `stroke="${t}" stroke-width="5"`
@@ -188,7 +188,7 @@ ${flecha(0, H + 145, 0)}${flecha(W, H + 145, 180)}${flecha(-145, 0, 90)}${flecha
 }
 
 /** Planta: se mira desde arriba y quien abre está abajo, en el lado hacia el que viene la hoja. `rotulos`: false para verla en pequeño. */
-export function planta(d: Diseno, tinta = '#1b2a30', rotulos = true): string {
+export function planta(d: Diseno, tinta = '#17302a', rotulos = true): string {
   const W = d.ancho
   const izq = d.mano === 'izquierda'
   const g = 45

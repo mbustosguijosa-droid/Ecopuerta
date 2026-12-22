@@ -73,10 +73,10 @@ export default function Muestra() {
           </div>
         </section>
 
-        {(['claro', 'noche', 'luz'] as Tono[]).map((t) => (
+        {(['claro', 'salvia', 'noche', 'luz'] as Tono[]).map((t) => (
           <section key={t} id={t === 'noche' ? 'taller' : t} data-tono={t} className="m-tono">
             <div className="m-letra">
-              <h2 className="s-titulo">{cuida(t === 'claro' ? 'Lo que sale del taller' : t === 'noche' ? 'Una familia y un oficio' : 'La puerta está abierta')}</h2>
+              <h2 className="s-titulo">{cuida(t === 'claro' ? 'Lo que sale del taller' : t === 'noche' || t === 'salvia' ? 'Una familia y un oficio' : 'La puerta está abierta')}</h2>
               <p className="s-entradilla">Quien te aconseja es quien mide, quien fabrica y quien monta.</p>
               <h3 className="s-pieza">Puertas de entrada</h3>
               <p className="s-texto">Llevamos más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory. Seguimos siendo un taller pequeño y el trato es de persona a persona.</p>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { quieto } from '../util'
 import { Boton, cuida } from '../sistema'
+import { Vano } from './Vano'
+import hoja from '../salas/hoja.webp'
 import banco from '../fotos/taller-banco.mp4'
 import bancoFoto from '../fotos/taller-banco.webp'
 import maquina from '../fotos/taller-maquina.mp4'
@@ -49,30 +51,31 @@ export default function Taller() {
     })
   }, [marcha, cerca, abiertas])
   return (
-    <section id="taller" className="taller" data-tono="noche" tabIndex={-1} aria-labelledby="fam-t">
-      <div className="taller-cab">
+    <section id="taller" className="taller" data-tono="salvia" tabIndex={-1} aria-labelledby="fam-t">
+      <i className="pared" aria-hidden="true" />
+      <div className="taller-texto">
         <h2 id="fam-t" className="s-titulo">{cuida('Una familia y un oficio')}</h2>
-        <div>
-          <p className="s-entradilla">Llevamos más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory.</p>
-          <p className="s-texto s-suave">Seguimos siendo un taller pequeño. Quien te aconseja es quien mide, quien fabrica y quien monta, y el trato es de persona a persona.</p>
-        </div>
+        <p className="s-entradilla">Llevamos más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory.</p>
+        <p className="s-texto">Seguimos siendo un taller pequeño. Quien te aconseja es quien mide, quien fabrica y quien monta, y el trato es de persona a persona.</p>
       </div>
       <ul ref={lista} className="vanos">
         {VENTANAS.map((v, k) => (
           <li key={v.n} data-abierta={abiertas[k] || undefined}>
-            <div className="nicho"><div className="arco">
+            <Vano>
               {v.video
                 ? <video src={v.video} poster={v.foto} muted loop playsInline preload="none" aria-label={v.t} />
                 : <img src={v.foto} alt={v.t} loading="lazy" />}
-              <i className="arco-hoja" aria-hidden="true" />
+              <img className="arco-hoja" src={hoja} alt="" loading="lazy" />
               <button type="button" className="arco-abrir" aria-label={`${abiertas[k] ? 'Cerrar' : 'Abrir'} la puerta: ${v.n}`} onClick={() => setAbiertas((a) => a.map((x, i) => (i === k ? !x : x)))} />
-            </div></div>
-            <h3 className="s-pieza">{v.n}</h3>
-            <p className="s-menor s-suave">{v.t}</p>
+            </Vano>
+            <div className="vanos-pie">
+              <h3 className="s-pieza">{v.n}</h3>
+              <p className="s-menor s-suave">{v.t}</p>
+              {k === 0 && <Boton segundo corto icono={marcha ? 'pausa' : 'ir'} onClick={() => setMarcha(!marcha)}>{marcha ? 'Parar los vídeos' : 'Poner los vídeos'}</Boton>}
+            </div>
           </li>
         ))}
       </ul>
-      <Boton segundo corto icono={marcha ? 'pausa' : 'ir'} onClick={() => setMarcha(!marcha)}>{marcha ? 'Parar los vídeos' : 'Poner los vídeos'}</Boton>
     </section>
   )
 }
