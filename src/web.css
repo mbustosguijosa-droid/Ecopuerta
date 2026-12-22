@@ -56,6 +56,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .galeria-texto .s-texto{margin-top:20px;max-width:34ch}
 .galeria-texto>*{animation:llega var(--s-hoja) var(--s-abrir) backwards}
 .galeria-texto .s-texto{animation-delay:70ms}
+/* El nombre asoma por una rendija, como al abrir una hoja */
+.galeria-texto>.s-titulo,.foto-lado .s-titulo{animation:descubre var(--s-hoja) var(--s-abrir) backwards}
+@keyframes descubre{from{clip-path:inset(-.1em 100% -.25em -.1em);transform:translateX(-14px)}to{clip-path:inset(-.1em -.1em -.25em -.1em)}}
 @keyframes llega{from{opacity:0;transform:translateX(26px)}}
 .galeria-botones{position:absolute;left:var(--s-lado);top:calc(50% + 92px)}
 .galeria-pie{position:absolute;left:calc(var(--s-lado) - 10px);right:var(--s-lado);bottom:clamp(14px,3.2vh,32px);display:flex;align-items:center;gap:6px}
@@ -238,12 +241,12 @@ ul,ol{margin:0;padding:0;list-style:none}
 .foto .s-dialogo-hoja{--suelo:clamp(56px,9dvh,104px);--cerco:clamp(20px,2.5vw,42px);height:100dvh;max-height:none;border-radius:0;box-shadow:none;isolation:isolate;overflow:hidden auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);background:linear-gradient(#05281e,#0b4032)}
 .foto .pared{position:absolute;inset:0 0 var(--suelo);background-image:url(./salas/noche.webp)}
 .foto .s-dialogo-hoja>.s-boton-icono{position:fixed;z-index:3;right:16px;top:16px;border-radius:var(--s-r-hoja);background:var(--s-segunda)}
-.foto-sitio{display:grid;place-items:end center;padding:clamp(28px,5dvh,56px) clamp(16px,3vw,56px) calc(var(--suelo) - var(--cerco)*.55)}
-.foto-cerco{--alto:calc(100dvh - var(--suelo) - clamp(28px,5dvh,56px) - var(--cerco)*1.45);position:relative;margin:var(--cerco);width:min(100% - var(--cerco)*2,var(--alto)*var(--a));aspect-ratio:var(--a);perspective:1600px}
+.foto-sitio{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;place-items:end center;padding:clamp(28px,5dvh,56px) clamp(16px,3vw,56px) calc(var(--suelo) - var(--cerco)*.55)}
+.foto-cerco{--alto:calc(100dvh - var(--suelo) - clamp(28px,5dvh,56px) - var(--cerco)*1.45);position:relative;margin:var(--cerco);width:min(100% - var(--cerco)*2,var(--alto)*var(--a));aspect-ratio:var(--a);perspective:1600px;transform-origin:50% -30%}
 /* El cerco: la moldura del modelo, repartida en nueve trozos para que valga con cualquier foto */
 .foto-cerco::after{content:"";position:absolute;inset:calc(var(--cerco)*-1.98);border:calc(var(--cerco)*2.1) solid transparent;border-image:url(./salas/marco.webp) 20.7%;pointer-events:none}
 .foto-cerco::before{content:"";position:absolute;z-index:-1;left:4%;right:-3%;top:100%;height:calc(var(--suelo)*.7);background:linear-gradient(rgb(255 227 176/.2),transparent);clip-path:polygon(0 0,96% 0,100% 100%,8% 100%)}
-.foto-img{width:100%;height:100%;object-fit:cover}
+.foto-img{position:relative;width:100%;height:100%;object-fit:cover}
 .foto-tapa{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,#0f5342,#1a6450);box-shadow:inset 0 0 0 1px #2f7f68}
 .foto-tapa::before,.foto-tapa::after{content:"";position:absolute;inset:7% 12% 52%;border:3px solid;border-color:#0a3d30 #0d4a3a #2f7f68 #0a3d30;box-shadow:0 0 0 2px #1f6d58}
 .foto-tapa::after{inset:55% 12% 7%}
@@ -358,7 +361,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   .pasos ol{gap:18px 16px}.pasos li .s-texto{padding-left:0}.pasos h3 button{gap:12px}
 }
 @media(max-width:379px){.obra-fila{gap:13px}.espera::after{inset:-6px -6.5px}.correo-dir{font-size:2rem}.pasos ol{grid-template-columns:1fr}.pasos li .s-texto{padding-left:35px}}
-@media(prefers-reduced-motion:reduce){.resto *,.resto *::before,.resto *::after,.escena *,.foto *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.foto-tapa{display:none}.resto *,.resto *::before,.resto *::after,.escena *,.foto *{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}html{scroll-behavior:auto}}
 
 /* Hasta cruzar la puerta no hay nada debajo: ni se baja, ni se pinta, ni se piden sus fotos */
 .resto[data-fuera]{display:none}

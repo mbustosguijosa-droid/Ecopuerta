@@ -717,8 +717,9 @@ void main(){
       bajo = -1
       libre = false
       const paso = (-dx / W) * (estrecho ? 1.8 : 2.5)
-      // En los extremos, la fila se resiste
-      const tope = g.x < 0 || g.x > N - 1 ? 0.3 : 1
+      // En los extremos, la fila cede cada vez menos
+      const fuera = Math.max(-g.x, g.x - (N - 1), 0)
+      const tope = fuera ? 0.45 / (1 + fuera * 6) : 1
       g.x += paso * tope
       g.meta = g.x
       toca()

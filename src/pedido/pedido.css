@@ -49,6 +49,7 @@
 .p-casilla label{position:relative;display:flex;gap:14px;align-items:flex-start;min-height:44px;cursor:pointer;font-size:var(--s-t-texto);line-height:1.45}
 .p-casilla input{position:absolute;opacity:0;left:0;top:0;width:28px;height:28px;margin:0;cursor:pointer}
 .p-casilla-caja{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--s-r-pieza);background:var(--s-campo);box-shadow:inset 0 0 0 1.5px var(--s-borde);color:transparent;transition:background-color var(--s-gesto)}
+.p-casilla-caja .s-trazo{stroke-dashoffset:1.02;transition:stroke-dashoffset .28s var(--s-abrir)}.p-casilla :checked~.p-casilla-caja .s-trazo{stroke-dashoffset:0}
 .p-casilla :checked~.p-casilla-caja{background:var(--s-elegido);color:var(--s-accion-texto);box-shadow:none}
 .p-casilla :focus-visible~.p-casilla-caja{outline:3px solid var(--s-foco);outline-offset:3px}
 .p-casilla [aria-invalid]~.p-casilla-caja{box-shadow:inset 0 0 0 2px var(--s-error)}
@@ -59,6 +60,9 @@
 .p-tus{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-weight:620;max-width:none}
 .p-largo{white-space:pre-wrap;overflow-wrap:anywhere}
 .p .s-resumen dd{overflow-wrap:anywhere}
+.p-hecha{display:flex;align-items:center;gap:16px}
+.p-sello{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:var(--s-r-hoja);background:var(--s-elegido);color:var(--s-accion-texto);animation:s-latido .5s .3s var(--s-abrir)}
+.p-sello .s-trazo{animation:s-dibuja .5s .3s var(--s-abrir) backwards}
 .p-ref{display:grid;gap:4px;margin:0}.p-ref strong{font-family:var(--s-familia);margin-left:0}
 
 /* Móvil: hoja de abajo. La puerta es alta y estrecha, así que los botones van a sus lados */
@@ -94,7 +98,7 @@
   .p-panel{border-radius:0}
   .p-juego{top:auto;bottom:12px}
 }
-@media(prefers-reduced-motion:reduce){.p-panel,.p-nota p{animation:none}.p-barra button,.p-casilla-caja{transition:none}}
+@media(prefers-reduced-motion:reduce){.p-panel,.p-nota p,.p-sello,.p-sello .s-trazo{animation:none}.p-barra button,.p-casilla-caja,.p-casilla-caja .s-trazo{transition:none}}
 /* Sin esto, el interruptor recibe el foco fuera de la zona que se desplaza */
 .p .s-cerrojo{position:relative}
 @media(min-width:900px) and (max-width:1279px){

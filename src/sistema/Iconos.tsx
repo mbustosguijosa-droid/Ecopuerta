@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /* Trazo de 1,75 sobre 24, puntas redondas. Donde hay una puerta, siempre es la misma: 11 de ancho y 18 de alto. */
 const T: Record<string, ReactNode> = {
@@ -8,7 +8,8 @@ const T: Record<string, ReactNode> = {
   menos: <path d="M5.5 12h13" />,
   ir: <path d="M4.5 12h14.5M13.5 6.5 19 12l-5.5 5.5" />,
   volver: <path d="M19.5 12H5M10.5 6.5 5 12l5.5 5.5" />,
-  visto: <path d="m5 12.8 4.6 4.7L19.2 7" />,
+  // Con largo 1, para poder dibujarlo de un trazo
+  visto: <path className="s-trazo" pathLength={1} d="m5 12.8 4.6 4.7L19.2 7" />,
   editar: <path d="m5 19 .9-4L16.2 4.7a1.8 1.8 0 0 1 2.6 0l.5.5a1.8 1.8 0 0 1 0 2.6L9 18.1 5 19ZM14.3 6.7l3 3" />,
   pausa: <path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth="3" />,
   copiar: <><path d="M9 8.5h9.5v11H9z" /><path d="M15 5.5v-1H5.5v11h1" /></>,
@@ -41,5 +42,17 @@ export function Icono({ n, t = 24 }: { n: NombreIcono; t?: number }) {
     <svg className="s-icono" width={t} height={t} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {T[n]}
     </svg>
+  )
+}
+
+/** Un icono que puede cambiar: el que se va y el que llega se funden en el mismo sitio. El visto, además, se dibuja. */
+export function IconoVivo({ n, t = 24 }: { n: NombreIcono; t?: number }) {
+  const [par, setPar] = useState<{ n: NombreIcono; antes?: NombreIcono }>({ n })
+  if (par.n !== n) setPar({ n, antes: par.n })
+  return (
+    <span className="s-vivo" data-cambia={par.antes && n}>
+      {par.antes && <span key={`${par.antes}-`} className="s-sale"><Icono n={par.antes} t={t} /></span>}
+      <span key={n} className={par.antes && 's-llega'}><Icono n={n} t={t} /></span>
+    </span>
   )
 }

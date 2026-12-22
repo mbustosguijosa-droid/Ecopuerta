@@ -154,7 +154,7 @@ export default function Solicitud({ d, imagen, fase, pasa, ir, cerrar, pie, ocup
 
   return hecho && (
     <>
-      <p className="p-ref"><span className="s-menor s-suave">Tu referencia</span><strong className="s-pieza">{hecho.referencia}</strong></p>
+      <div className="p-hecha"><span className="p-sello" aria-hidden="true"><Icono n="visto" t={34} /></span><p className="p-ref"><span className="s-menor s-suave">Tu referencia</span><strong className="s-pieza">{hecho.referencia}</strong></p></div>
       <p className="s-texto">{hecho.prueba ? 'La web está en pruebas: el taller no fabricará nada con este envío.' : 'El taller te escribirá para confirmar las medidas antes de fabricar.'}</p>
       {hecho.correo === 'enviado'
         ? <Aviso clase="bien" titulo="Te mandamos una copia">Va a {c.correo}. Si no la ves, mira en el correo no deseado.</Aviso>

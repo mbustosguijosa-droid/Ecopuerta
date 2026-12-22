@@ -1,6 +1,16 @@
 /* Base común. Nada fuera de las clases s- */
 [class^=s-],[class^=s-] *,[class*=" s-"],[class*=" s-"] *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .s-icono{flex:none;display:block}
+/* Iconos que cambian: uno se va y el otro llega, en el mismo sitio. El visto se dibuja y el botón da un latido */
+.s-vivo{flex:none;display:grid}.s-vivo>*{grid-area:1/1}
+.s-llega{animation:s-llega .24s .04s var(--s-abrir) backwards}.s-sale{animation:s-sale .16s var(--s-cerrar) forwards}
+@keyframes s-llega{from{opacity:0;transform:scale(.6);filter:blur(3px)}}
+@keyframes s-sale{to{opacity:0;transform:scale(.6);filter:blur(3px)}}
+.s-trazo{stroke-dasharray:1;stroke-dashoffset:0}
+.s-llega .s-trazo{animation:s-dibuja .36s .1s var(--s-abrir) backwards}
+@keyframes s-dibuja{from{stroke-dashoffset:1.02}}
+.s-boton:has([data-cambia=visto]) .s-boton-hoja{animation:s-latido .42s var(--s-abrir)}
+@keyframes s-latido{38%{scale:1.035}}
 .s-quieta{overflow:hidden}
 :where(.s-boton,.s-enlace,.s-boton-icono,.s-opcion,.s-muestra,.s-entrada,.s-pasos button,.s-medida button,.s-cabecera a,.s-menu-boton):focus-visible{outline:3px solid var(--s-foco);outline-offset:3px}
 
@@ -175,6 +185,7 @@ textarea.s-entrada{min-height:128px;resize:vertical}
 .s-aviso b{display:block;margin-bottom:2px;font-weight:620;font-size:var(--s-t-texto);line-height:1.4}
 .s-aviso p{margin:0;max-width:60ch;text-wrap:pretty}
 .s-aviso[data-clase=bien] .s-icono{color:var(--s-elegido)}
+.s-aviso[data-clase=bien] .s-trazo{animation:s-dibuja .42s .2s var(--s-abrir) backwards}
 .s-aviso[data-clase=error]{box-shadow:inset 0 0 0 2px var(--s-error)}
 .s-aviso[data-clase=error] .s-icono{color:var(--s-error)}
 

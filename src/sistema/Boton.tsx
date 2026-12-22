@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, AnchorHTMLAttributes, ReactNode } from 'react'
-import { Icono, type NombreIcono } from './Iconos'
+import { Icono, IconoVivo, type NombreIcono } from './Iconos'
 
 type Comun = {
   children: ReactNode
@@ -23,7 +23,7 @@ export function Boton({ children, segundo, corto, icono, ancho, className = '', 
   const dentro = (
     <span className="s-boton-hoja">
       <span className="s-boton-letra">{children}</span>
-      {icono ? <Icono n={icono} t={22} /> : (
+      {icono ? <IconoVivo n={icono} t={22} /> : (
         <svg className="s-manilla" width="26" height="30" viewBox="0 0 26 30" aria-hidden="true">
           <rect x="15" y="1" width="10" height="28" rx="3.5" fill="currentColor" />
           <circle className="s-ojo" cx="20" cy="22" r="1.9" />

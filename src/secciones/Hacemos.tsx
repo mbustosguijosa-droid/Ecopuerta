@@ -24,7 +24,7 @@ const OFICIO = HACEMOS.map((_, n) => n).filter((n) => !HACEMOS[n].ver)
 const CANTOS: [number, string][] = [[1, '#3f8f76'], [0.82, '#1c6a54'], [0.4, '#0a3d30']]
 
 /** Lo que hace la casa. Se entra por un arco que se ensancha al bajar, y cada oficio es una hoja del mismo hueco. */
-export default function Hacemos({ verFoto }: { verFoto: (c: Clave) => void }) {
+export default function Hacemos({ verFoto }: { verFoto: (c: Clave, desde?: Element | null) => void }) {
   const [k, setK] = useState(0)
   const ancha = useMedia('(min-width:900px)')
   const seccion = useRef<HTMLElement>(null)
@@ -88,7 +88,7 @@ export default function Hacemos({ verFoto }: { verFoto: (c: Clave) => void }) {
       <>
         <p className="s-texto">{h.texto}</p>
         {h.ver
-          ? <Enlace icono="foto" onClick={() => verFoto(h.ver!)}>Ver un trabajo nuestro</Enlace>
+          ? <Enlace icono="foto" onClick={() => verFoto(h.ver!, seccion.current!.querySelector(ancha ? '.arco-foto[data-ahora] img' : '[data-abierto] .arco>img'))}>Ver un trabajo nuestro</Enlace>
           : <Enlace icono="correo" href={carta(`Pregunta sobre ${h.nombre}`)}>Preguntar por esto</Enlace>}
       </>
     )
@@ -130,7 +130,7 @@ export default function Hacemos({ verFoto }: { verFoto: (c: Clave) => void }) {
             <div className="hacemos-hueco">
               <Vano>
                 {[...OBRA, ...OFICIO].map((n, orden, todas) => (
-                  <span key={n} className="arco-foto" style={{ zIndex: todas.length - orden }} data-pasada={orden < todas.indexOf(k) || undefined}>
+                  <span key={n} className="arco-foto" style={{ zIndex: todas.length - orden }} data-pasada={orden < todas.indexOf(k) || undefined} data-ahora={n === k || undefined}>
                     <img src={foto(n).src} alt="" loading="lazy" />
                   </span>
                 ))}

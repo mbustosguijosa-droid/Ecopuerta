@@ -28,6 +28,8 @@ export default function App() {
   /** A dónde se vuelve al cerrar: qué tenía el foco y por dónde iba la página */
   const antes = useRef<{ foco: HTMLElement | null; y: number }>({ foco: null, y: 0 })
   const antesFoto = useRef<HTMLElement | null>(null)
+  /** Dónde estaba la foto al pulsarla: desde ahí viaja a su cerco */
+  const [origen, setOrigen] = useState<DOMRect | null>(null)
   const abierto = useRef<Modelo | null>(null)
   const vuelve = useRef(false)
   const entrar = useCallback(() => setDentro(true), [])
@@ -131,8 +133,9 @@ export default function App() {
     return () => clearTimeout(t)
   }, [mundo, dentro])
 
-  const verFoto = useCallback((c: Clave) => {
+  const verFoto = useCallback((c: Clave, desde?: Element | null) => {
     antesFoto.current = document.activeElement as HTMLElement | null
+    setOrigen(desde?.getBoundingClientRect() ?? null)
     setFoto(c)
     setVer(true)
   }, [])
@@ -152,7 +155,7 @@ export default function App() {
         </div>
       </main>
       {modelo && mundo && <Red key={vez} volver={cerrar}><Suspense><Configurador mundo={mundo} inicial={modelo} cerrar={cerrar} /></Suspense></Red>}
-      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} cambiar={setFoto} />}
+      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} cambiar={(c) => { setOrigen(null); setFoto(c) }} origen={origen} />}
     </>
   )
 }
