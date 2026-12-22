@@ -1,41 +1,70 @@
-import { useEffect } from 'react'
-import Nav from './components/Nav'
-import Hero from './components/Hero'
-import Services from './components/Services'
-import Designer from './components/Designer'
-import { Familia, Materiales, Proceso, Visita } from './components/Taller'
-import Quote from './components/Quote'
-import Footer from './components/Footer'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { LogoMark } from './Logo'
+import Portada from './secciones/Portada'
+import Casa from './secciones/Casa'
+import Buscador from './secciones/Buscador'
+import { Correo, Familia, Materiales, Pasos } from './secciones/Resto'
+import Ficha, { type Salida } from './secciones/Ficha'
+import { obra, type Clave } from './datos'
+
+function Cabecera() {
+  const [tono, setTono] = useState('noche')
+  useEffect(() => {
+    const zonas = [...document.querySelectorAll<HTMLElement>('[data-tono]')]
+    const mira = () => {
+      const z = zonas.filter((e) => e.getBoundingClientRect().top <= 40).pop()
+      setTono(z?.dataset.tono ?? 'noche')
+    }
+    mira()
+    addEventListener('scroll', mira, { passive: true })
+    const mo = new MutationObserver(mira)
+    for (const z of zonas) mo.observe(z, { attributes: true, attributeFilter: ['data-tono'] })
+    return () => {
+      removeEventListener('scroll', mira)
+      mo.disconnect()
+    }
+  }, [])
+  return (
+    <header className="cabecera" data-en={tono}>
+      <a href="#inicio" className="marca"><LogoMark className="logo" />Ecopuerta</a>
+      <nav aria-label="Principal">
+        <a href="#trabajos" className="solo-ancho">Trabajos</a>
+        <a href="#casa">Qué hacemos</a>
+        <a href="#materiales" className="solo-ancho">Materiales</a>
+        <a href="#taller" className="solo-ancho">El taller</a>
+        <a href="#correo">Correo</a>
+      </nav>
+    </header>
+  )
+}
 
 export default function App() {
-  // Enlaces directos (p. ej. /#presupuesto): al cargar, el navegador aún no encuentra la sección.
-  useEffect(() => {
-    const id = window.location.hash.slice(1)
-    if (!id) return
-    const ir = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
-    ir()
-    // La letra cambia las alturas al llegar: se recoloca si nadie ha movido la página
-    const y = window.scrollY
-    void document.fonts.ready.then(() => Math.abs(window.scrollY - y) < 4 && ir())
+  const [ficha, setFicha] = useState<{ clave: Clave; de?: Salida } | null>(null)
+  const antes = useRef<HTMLElement | null>(null)
+  const abrir = useCallback((clave: Clave, de?: Salida) => {
+    const a = document.activeElement as HTMLElement | null
+    if (!a?.closest('.ficha')) antes.current = a
+    setFicha({ clave, de })
   }, [])
-
+  const cerrar = useCallback(() => setFicha(null), [])
+  // Al cerrar, el foco vuelve al botón desde el que se abrió
+  useEffect(() => {
+    if (!ficha) antes.current?.focus({ preventScroll: true })
+  }, [ficha])
   return (
     <>
-      <a href="#trabajos" className="btn sr-only bg-white text-tinta focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]">
-        Saltar la portada
-      </a>
-      <Nav />
+      <a className="saltar" href="#casa">Saltar a qué hacemos</a>
+      <Cabecera />
       <main>
-        <Hero />
-        <Services />
-        <Designer />
-        <Proceso />
+        <Portada abrir={abrir} />
+        <Casa abrir={abrir} />
+        <Buscador abrir={abrir} />
         <Materiales />
+        <Pasos />
         <Familia />
-        <Visita />
-        <Quote />
+        <Correo />
       </main>
-      <Footer />
+      {ficha && <Ficha key={ficha.clave} obra={obra(ficha.clave)} de={ficha.de} cambiar={abrir} cerrar={cerrar} />}
     </>
   )
 }
