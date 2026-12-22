@@ -5,10 +5,14 @@ import { crearFachada } from '../../src/mundo/fachada'
 import { crearHoja } from '../../src/mundo/hoja'
 import { PORTADA } from '../../src/mundo/fila'
 import { crearSala, type LuzSala } from '../../src/mundo/sala'
+import type { Vetas } from '../../src/mundo/vetas'
 
-const nada = new THREE.Texture(document.createElement('canvas'))
+// Las maderas no hacen falta: solo se saca la forma
+const imagen = document.createElement('canvas')
+imagen.width = imagen.height = 4
+const nada = { uVeta: { value: new THREE.Texture() }, uSesgo: { value: 0 }, figura: new THREE.Texture(), imagen } as unknown as Vetas
 const casa = crearFachada(nada, null, PORTADA.ancho / 1000, PORTADA.alto / 1000, FUERA)
-const puerta = crearHoja(nada, PORTADA)
+const puerta = crearHoja(nada, PORTADA, { fuera: false, u: {} })
 puerta.cerco(true)
 puerta.abre(-0.085)
 puerta.raiz.updateMatrixWorld(true)

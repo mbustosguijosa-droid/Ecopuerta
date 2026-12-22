@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { CUNA, halo, mancha } from './fachada'
 import { NIVELES, SOMBRA } from './luz'
+import type { Vetas } from './vetas'
 import { espiga } from './materiales'
 import { lamina, type Pieza } from './plano'
 
@@ -31,7 +32,7 @@ uniform samplerCube uAmbiente;uniform float uAmbienteK;uniform vec3 uCielo,uTier
 vec3 ambiente(vec3 n){return mix(uTierra,uCielo,n.y*.5+.5)/3.14159+uAmbienteK*textureLod(uAmbiente,n,${NIVELES}.).rgb;}`
 
 /** Una galería larga: la pared acompaña a la fila y cada puerta tiene su hornacina, que se enciende al llegar. */
-export function crearSala(vetas: THREE.Texture, luces: LuzSala, hornacina: THREE.Texture | null, cuna: Record<string, THREE.IUniform>, aniso: number, n: number, salas: [string, string][], luz: string, calida: string) {
+export function crearSala(vetas: Vetas, luces: LuzSala, hornacina: THREE.Texture | null, cuna: Record<string, THREE.IUniform>, aniso: number, n: number, salas: [string, string][], luz: string, calida: string) {
   const g = new THREE.Group()
   const muro = new THREE.Group()
   muro.rotation.y = Math.atan2(-PASO.z, PASO.x)
@@ -63,7 +64,7 @@ export function crearSala(vetas: THREE.Texture, luces: LuzSala, hornacina: THREE
   const niebla = () => THREE.UniformsUtils.clone(THREE.UniformsLib.fog)
   const mMuro = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, fog: true, dithering: true,
-    uniforms: { ...niebla(), ...luces, uCalida, uVeta: { value: vetas }, uHueco },
+    uniforms: { ...niebla(), ...luces, uCalida, uFigura: { value: vetas.figura }, uHueco },
     vertexShader: `#include <common>
 #include <fog_pars_vertex>
 attribute vec3 aIzq,aDer;attribute float aLuz;attribute vec2 uv1;uniform mat4 uSombraMat;
@@ -79,12 +80,12 @@ void main(){
     fragmentShader: `#include <common>
 #include <dithering_pars_fragment>
 #include <fog_pars_fragment>
-uniform vec3 uCalida;uniform sampler2D uVeta,uHueco;varying vec3 vTinte,vSitio,vMundo,vN,vAmb;varying float vLuz;varying vec4 vSombra;varying vec2 vHueco;${LUCES}
+uniform vec3 uCalida;uniform sampler2D uFigura,uHueco;varying vec3 vTinte,vSitio,vMundo,vN,vAmb;varying float vLuz;varying vec4 vSombra;varying vec2 vHueco;${LUCES}
 void main(){
   float cerca=vSitio.y>${HR}?length(vSitio.xy-vec2(0.,${HR}))-${R}:abs(vSitio.x)-${R};
   // Estuco: nubes muy anchas y casi sin contraste
-  vec3 nube=textureLod(uVeta,vSitio.xy*vec2(.21,.1)+.3,5.).rgb;
-  vec3 c=vTinte*(1.+(dot(nube,vec3(.33))-.4)*.16)*mix(1.,.5,smoothstep(2.2,6.5,vSitio.y));
+  vec3 nube=textureLod(uFigura,vSitio.xy*vec2(.21,.1)+.3,5.).rgb;
+  vec3 c=vTinte*(1.+(dot(nube,vec3(.333))-.5)*.5)*mix(1.,.5,smoothstep(2.2,6.5,vSitio.y));
   // x: lo que recibe de la luz escondida; y: cuánto cielo ve
   vec2 h=texture2D(uHueco,vHueco).xy;h*=h;
   h.y=.28+.72*h.y; // ningún rincón se va al negro
@@ -92,7 +93,8 @@ void main(){
   vec3 l;
   vec3 s=c*(vAmb*h.y+delFoco(vMundo,vN,vSombra,l));
   float moja=fuera*exp(-max(cerca,0.)*6.5)*(1.-smoothstep(.2,.56,cerca))*.14+h.x*mix(.62,.5,fuera);
-  s+=uCalida*mix(vec3(.7)+vTinte,vTinte*4.5,fuera*.85)*moja*vLuz;
+  // Apagada, la hornacina refleja la pared; encendida, su propia luz cálida
+  s+=mix(vTinte*3.,uCalida,smoothstep(.04,.45,vLuz))*mix(vec3(.7)+vTinte,vTinte*4.5,fuera*.85)*moja*vLuz;
   gl_FragColor=vec4(s,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -121,7 +123,12 @@ void main(){
   canto.computeVertexNormals()
 
   // Fondo con luz escondida arriba, que se va apagando hasta el color de la pared
-  const mFondo = new THREE.MeshBasicMaterial({ map: halo([[0, '#ffe9d2'], [0.34, '#e3b795'], [0.74, '#7d8f8c'], [1, '#2a6172']], 8, 256, true), dithering: true })
+  const mFondo = new THREE.MeshBasicMaterial({ map: halo([[0, '#fff0d8'], [0.34, '#edcb98'], [0.74, '#a9bfa8'], [1, '#5f9484']], 8, 256, true), dithering: true })
+  // Apagada, la hornacina es del color de la pared; lo cálido llega con la luz
+  mFondo.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `float gris=dot(diffuseColor.rgb,vec3(.3333))*1.15;
+diffuseColor.rgb=mix(gris*vec3(.8,1.,.92),diffuseColor.rgb,smoothstep(.12,.6,vColor.r))*vColor;`)
+  }
   const fondo = repite(new THREE.PlaneGeometry(R * 2 + 0.04, HR + R + 0.02).translate(0, (HR + R) / 2 + 0.05, -P + 0.002), mFondo)
   for (let i = 0; i < total; i++) fondo.setColorAt(i, color(i - A, 0))
 
@@ -148,7 +155,7 @@ void main(){
   const uBanda = { value: new THREE.Vector4(...[Math.min, Math.max].flatMap((f) => [f(...lados.map((i) => uvb.getX(i))), f(...lados.map((i) => uvb.getY(i)))])) }
 
   // Suelo de espiga con reflejo
-  const mapa = espiga(vetas, aniso)
+  const mapa = espiga(vetas.imagen, aniso)
   const uRef = { value: null as THREE.Texture | null }
   const uMat = { value: new THREE.Matrix4() }
   const uFuerza = { value: 1 }
@@ -193,7 +200,8 @@ void main(){
   s+=f*pow(b,14.)*.22;
   float ma=(m-.5)*.012;
   float r=1.-max(0.,v.y);
-  s+=min(texture2D(uRef,vRef.xy/vRef.w+ma).rgb,vec3(1.4))*(.07+.42*r*r*r)*(.8+.4*m)*uFuerza;
+  // El suelo es de madera teñida: devuelve las puertas claras con algo de su verde, no en gris
+  s+=min(texture2D(uRef,vRef.xy/vRef.w+ma).rgb,vec3(1.4))*vec3(.8,1.,.9)*(.07+.42*r*r*r)*(.8+.4*m)*uFuerza;
   gl_FragColor=vec4(s,1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -208,7 +216,7 @@ void main(){
   mSuelo.uniforms.uMuro.value.copy(muro.matrixWorld).invert()
 
   // Sombra de contacto bajo cada puerta
-  const mSombra = new THREE.MeshBasicMaterial({ map: mancha(0.8, '#03141b', 0.85), transparent: true, depthWrite: false, toneMapped: false })
+  const mSombra = new THREE.MeshBasicMaterial({ map: mancha(0.8, '#03170f', 0.85), transparent: true, depthWrite: false, toneMapped: false })
   const plano = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
   const sombras = Array.from({ length: n }, () => {
     const q = new THREE.Mesh(plano, mSombra)
@@ -236,8 +244,6 @@ void main(){
         const k = 0.05 + 0.95 * Math.exp(-d * d * (d < 0 ? 3.4 : 1.1)) * tenue
         aLuz.setX(i, k)
         c.copy(color(i - A, 0))
-        c.g *= 1.2
-        c.b *= 1.35 // compensa el melocotón del degradado: apagada, se ve petróleo
         fondo.setColorAt(i, c.lerp(cLuz, 0.88 * k ** 1.3).multiplyScalar(0.65 + 0.6 * k))
       }
       aLuz.needsUpdate = true

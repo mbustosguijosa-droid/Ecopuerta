@@ -6,7 +6,9 @@ import { Boton, BotonIcono, Icono, cuida } from '../sistema'
 import { LogoMark } from '../Logo'
 import { inerte, quieto, tramo } from '../util'
 import cartel from '../fotos/cartel.webp'
+import cartel1 from '../fotos/cartel-1x.webp'
 import cartelMedio from '../fotos/cartel-medio.webp'
+import cartelMedio1 from '../fotos/cartel-medio-1x.webp'
 import cartelMovil from '../fotos/cartel-movil.webp'
 
 export const FILA: Modelo[] = ['entrada', 'seguridad', 'lacadas', 'blanca', 'castellana']
@@ -160,7 +162,7 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
       onPointerMove={(e) => e.pointerType === 'mouse' && !tapada && mundo.current?.puntero(...donde(e))}
     >
       <div ref={fijo} className="escena-fijo">
-        <picture aria-hidden="true"><source media="(max-aspect-ratio:1/2)" srcSet={cartelMovil} /><source media="(max-aspect-ratio:17/20)" srcSet={cartelMedio} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} alt="" /></picture>
+        <picture aria-hidden="true"><source media="(max-aspect-ratio:1/2)" srcSet={cartelMovil} /><source media="(max-aspect-ratio:17/20)" srcSet={`${cartelMedio1} 1x, ${cartelMedio} 2x`} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} srcSet={`${cartel1} 1x, ${cartel} 2x`} alt="" /></picture>
         <div ref={dibujo} className="escena-plano" aria-hidden="true" />
         <canvas
           ref={lienzo} aria-hidden="true"

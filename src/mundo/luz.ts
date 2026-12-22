@@ -70,51 +70,34 @@ export function sombraFina(l: THREE.SpotLight, lado: number, cerca: number, lejo
 
 /** Cuatro lecturas bien puestas equivalen a una malla de 3×3 suavizada. */
 export const SOMBRA = `
-uniform highp sampler2DShadow uSombra;uniform vec2 uSombraDe;
+uniform highp sampler2DShadow uSombra;uniform vec4 uSombraDe; // lado, sesgo y desvío de esta muestra
 float sombra(vec4 c){
   c.xyz/=c.w;c.z-=uSombraDe.y;
   if(c.z>=1.||any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998))))return 1.;
   float i=1./uSombraDe.x;
-  vec2 u=c.xy*uSombraDe.x,b=floor(u+.5),s=u+.5-b;b=(b-.5)*i;
+  vec2 u=c.xy*uSombraDe.x+uSombraDe.zw,b=floor(u+.5),s=u+.5-b;b=(b-.5)*i;
   vec2 w0=3.-2.*s,w1=1.+2.*s,d0=((2.-s)/w0-1.)*i,d1=(s/w1+1.)*i;
   return (w0.x*w0.y*texture(uSombra,vec3(b+d0,c.z))+w1.x*w0.y*texture(uSombra,vec3(b+vec2(d1.x,d0.y),c.z))
     +w0.x*w1.y*texture(uSombra,vec3(b+vec2(d0.x,d1.y),c.z))+w1.x*w1.y*texture(uSombra,vec3(b+d1,c.z)))/16.;
 }`
 
-/** Las luces de una puerta: la suya, con sombra, y los dos focos que rozan la fachada si está fuera. */
-export type Sitio = { uAmbiente: THREE.IUniform; uAmbienteK: THREE.IUniform; uSombra: THREE.IUniform; uSombraDe: THREE.IUniform; suya: 0 | 1 }
-
-const LUZ = (s: Sitio) => `
-vec3 geometryPosition=-vViewPosition,geometryNormal=normal,geometryViewDir=normalize(vViewPosition),geometryClearcoatNormal=vec3(0.);
-#ifdef USE_CLEARCOAT
-geometryClearcoatNormal=clearcoatNormal;
+/** Un foco como los de three.js: cono de borde blando y caída con la distancia. `l` sale apuntando a la luz. */
+export const FOCO = `
+uniform vec3 uFoco,uFocoMira,uFocoColor;uniform vec4 uFocoCono;uniform float uEspejo;
+#ifdef FUERA
+uniform vec3 uRasante0,uRasante1,uRasanteMira0,uRasanteMira1,uRasanteColor;uniform vec4 uRasanteCono;
 #endif
-IncidentLight directLight;
-getSpotLightInfo(spotLights[${s.suya}],geometryPosition,directLight);
-if(directLight.visible&&dot(geometryNormal,directLight.direction)>0.){
-  directLight.color*=sombra(vSpotLightCoord[${s.suya}]);
-  RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight);
-}
-${s.suya === 0 ? `for(int i=2;i<4;i++){
-  getSpotLightInfo(spotLights[i],geometryPosition,directLight);
-  if(directLight.visible)reflectedLight.directDiffuse+=saturate(dot(geometryNormal,directLight.direction))*directLight.color*BRDF_Lambert(material.diffuseColor);
-}` : ''}
-vec3 enMundo=inverseTransformDirection(geometryNormal,viewMatrix);
-vec3 irradiance=getHemisphereLightIrradiance(hemisphereLights[0],geometryNormal);
-vec3 iblIrradiance=PI*uAmbienteK*textureLod(uAmbiente,enMundo,${NIVELES}.).rgb;
-vec3 rebota=reflect(-geometryViewDir,geometryNormal);
-rebota=inverseTransformDirection(normalize(mix(rebota,geometryNormal,material.roughness*material.roughness)),viewMatrix);
-vec3 radiance=uAmbienteK*textureLod(uAmbiente,rebota,material.roughness*${NIVELES}.).rgb,clearcoatRadiance=vec3(0.);
-#ifdef USE_CLEARCOAT
-clearcoatRadiance=uAmbienteK*textureLod(uAmbiente,inverseTransformDirection(reflect(-geometryViewDir,geometryClearcoatNormal),viewMatrix),material.clearcoatRoughness*${NIVELES}.).rgb;
-#endif
-`
+vec3 foco(vec3 donde,vec3 mira,vec3 color,vec4 cono,vec3 p,out vec3 l){
+  l=donde-p;float d=length(l);l/=d;
+  float k=d/cono.z;k*=k;k=max(0.,1.-k*k);
+  return color*(smoothstep(cono.x,cono.y,dot(l,mira))*k*k*pow(d,-cono.w));
+}`
 
-/** Cambia el cálculo de luz de un material de three.js por el de aquí. Se llama dentro de onBeforeCompile. */
-export function abarata(p: THREE.WebGLProgramParametersWithUniforms, s: Sitio) {
-  for (const k of ['uAmbiente', 'uAmbienteK', 'uSombra', 'uSombraDe'] as const) p.uniforms[k] = s[k]
-  p.fragmentShader = p.fragmentShader
-    .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>\nuniform samplerCube uAmbiente;uniform float uAmbienteK;${SOMBRA}`)
-    .replace('#include <lights_fragment_begin>', LUZ(s))
-    .replace('#include <lights_fragment_maps>', '')
-}
+/**
+ * Lo que hace falta saber de la luz para dibujar una puerta: la suya, con sombra, el ambiente y, si está fuera, los
+ * dos focos que rozan la fachada. Va en uniformes compartidos: se cambian una vez y valen para todas.
+ */
+export type Sitio = { fuera: boolean; u: Record<string, THREE.IUniform> }
+
+/** Borde interior y exterior del cono, alcance y caída, como los pide FOCO */
+export const cono = (l: THREE.SpotLight) => new THREE.Vector4(Math.cos(l.angle), Math.cos(l.angle * (1 - l.penumbra)), l.distance, l.decay)

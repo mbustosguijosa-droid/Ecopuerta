@@ -7,9 +7,11 @@ import { calidad } from './calidad'
 import { crearFachada, halo } from './fachada'
 import { COMO_LA_FOTO, PORTADA } from './fila'
 import { crearHoja, type Hoja } from './hoja'
-import { cubo, sombraFina, type Sitio } from './luz'
-import { cargarImagen, cargarVeta } from './materiales'
+import { cono, cubo, sombraFina, type Sitio } from './luz'
+import { cargarImagen } from './materiales'
+import { pantalla } from './pantalla'
 import { crearSala, sitio } from './sala'
+import { cargarVetas } from './vetas'
 import luzFachada from './luz/fachada.webp'
 import luzSala from './luz/sala.webp'
 
@@ -55,10 +57,22 @@ export type Aviso = {
 export const ORDEN = ['entrada', 'seguridad', 'lacadas', 'blanca', 'castellana'] as const
 const TIEMPO = 4.6 // segundos en cruzar
 
+/**
+ * La curva de color de la casa: hasta tres cuartos de luz, cada color sale tal como se ha elegido, y de ahí para
+ * arriba se recoge poco a poco hacia el blanco. Las curvas de serie echan un velo gris a la madera o encienden el verde.
+ */
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `vec3 CustomToneMapping( vec3 color ) {
+  color *= toneMappingExposure;
+  float m = max( color.r, max( color.g, color.b ) );
+  if ( m < .62 ) return color;
+  float n = 1. - .1444 / ( m - .24 );
+  return mix( color * ( n / m ), vec3( n ), ( 1. - 1. / ( .22 * ( m - n ) + 1. ) ) );
+}`)
+
 /** Un estudio de luces para los reflejos: paneles grandes y un ambiente frío. */
 function ambiente(r: THREE.WebGLRenderer) {
   const s = new THREE.Scene()
-  const caja = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshBasicMaterial({ color: '#55676d', side: THREE.BackSide }))
+  const caja = new THREE.Mesh(new THREE.BoxGeometry(12, 7, 12), new THREE.MeshBasicMaterial({ color: '#5c5a50', side: THREE.BackSide }))
   s.add(caja)
   const panel = (w: number, h: number, x: number, y: number, z: number, c: string, k: number) => {
     const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }))
@@ -66,16 +80,21 @@ function ambiente(r: THREE.WebGLRenderer) {
     q.lookAt(0, 0, 0)
     s.add(q)
   }
-  panel(4.5, 2, -2.5, 3.2, 1.5, '#fff1dc', 7)
-  panel(1.3, 5, -5.2, 0.4, 2.2, '#ffe6c4', 5)
-  panel(1.1, 5, 5.2, 0.6, 1.2, '#dff1ff', 3.4)
-  // Detrás, el melocotón de las hornacinas: perfila los cantos
-  panel(6, 1, 0, 2, -5.5, '#ffc19a', 1.8)
+  // Arriba, una lámina de luz: es la raya clara que se dibuja en el canto alto de cada cuarterón
+  panel(5, 1.5, -1.2, 3.3, 1.4, '#fff1dc', 15)
+  // A los lados, ventanas altas y estrechas: dan forma al latón y al acero
+  panel(0.7, 5, -5.2, 0.4, 2.6, '#ffe9cc', 9)
+  panel(0.5, 5, 5.2, 0.6, 2.2, '#f2fff6', 8)
+  panel(1.6, 0.9, 1.8, 1.9, 5.6, '#ffe9cc', 5)
+  // Detrás de quien mira, la sala: lo que ven de frente los herrajes planos
+  panel(9, 2.6, 0, 0.6, 5.9, '#fff4e6', 0.5)
+  // Detrás, la luz de las hornacinas: perfila los cantos
+  panel(6, 1, 0, 2, -5.5, '#ffcb95', 1.8)
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: '#5e4a38' }))
   suelo.rotation.x = -Math.PI / 2
   suelo.position.y = -3.4
   s.add(suelo)
-  const t = cubo(r, s)
+  const t = cubo(r, s, 256)
   s.traverse((q) => {
     if (!(q instanceof THREE.Mesh)) return
     q.geometry.dispose()
@@ -84,16 +103,23 @@ function ambiente(r: THREE.WebGLRenderer) {
   return t
 }
 
-export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso) => void, quieto: boolean): Promise<Mundo & { enPunto: (x: number) => void }> {
-  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, powerPreference: 'high-performance' })
-  r.toneMapping = THREE.AgXToneMapping
+/** true si dibuja el procesador, sin tarjeta gráfica */
+function sinGrafica(r: THREE.WebGLRenderer) {
+  const gl = r.getContext()
+  const e = gl.getExtension('WEBGL_debug_renderer_info')
+  return /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))
+}
+
+export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso) => void, quieto: boolean): Promise<Mundo & { enPunto: (x: number, fino?: boolean, fija?: boolean) => void }> {
+  const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, depth: false, powerPreference: 'high-performance' })
+  r.toneMapping = THREE.CustomToneMapping
   r.shadowMap.enabled = true
   r.shadowMap.type = THREE.PCFShadowMap
   const aniso = Math.min(8, r.capabilities.getMaxAnisotropy())
-  const [vetas, lFachada, lSala] = await Promise.all([cargarVeta(aniso), cargarImagen(luzFachada), cargarImagen(luzSala)])
+  const [vetas, lFachada, lSala] = await Promise.all([cargarVetas(r, aniso), cargarImagen(luzFachada), cargarImagen(luzSala)])
   const movil = matchMedia('(pointer:coarse)').matches
   const escena = new THREE.Scene()
-  const cielo = new THREE.Color('#0c1a20')
+  const cielo = new THREE.Color('#06281f')
   const niebla = new THREE.Fog(SALAS[0][0], 9, 24)
   escena.background = cielo.clone()
   escena.fog = niebla
@@ -102,7 +128,7 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
   // El foco de la galería sigue a la puerta que está delante
   const foco = new THREE.SpotLight(DENTRO.luz, 30, 16, 0.42, 0.85, 1.2)
   const cenital = new THREE.HemisphereLight(FUERA.relleno, FUERA.calle, 0)
-  const RELLENO = [FUERA.relleno, '#f4f7f6', FUERA.calle, '#8d7458'].map((q) => new THREE.Color(q))
+  const RELLENO = [FUERA.relleno, '#f4f7f6', FUERA.calle, '#8c9a84'].map((q) => new THREE.Color(q))
   const LADO = movil ? 1024 : 1536
 
   // Fuera
@@ -116,9 +142,29 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
   const estudio = ambiente(r)
   const uAmbiente = { value: estudio.texture }
   const uAmbienteK = { value: 0.2 }
-  const uSombraDe = { value: new THREE.Vector2(LADO, 0.0004) }
-  const deFuera: Sitio = { suya: 0, uAmbiente, uAmbienteK, uSombraDe, uSombra: { value: sombraFuera } }
-  const deDentro: Sitio = { suya: 1, uAmbiente, uAmbienteK, uSombraDe, uSombra: { value: sombraDentro } }
+  const uSombraDe = { value: new THREE.Vector4(LADO, 0.0004, 0, 0) }
+  const uFocoMira = { value: new THREE.Vector3() }
+  const uFocoColor = { value: new THREE.Color() }
+  const uCielo = { value: new THREE.Color() }
+  const uTierra = { value: new THREE.Color() }
+  const uEspejo = { value: 1 }
+  const comun = { uAmbiente, uAmbienteK, uSombraDe, uCielo, uTierra, uEspejo }
+  const mirada = (l: THREE.SpotLight) => ({ value: new THREE.Vector3().subVectors(l.position, l.target.position).normalize() })
+  // A la puerta le llega algo menos de luz y más blanca que a la pared: así cada madera enseña su color
+  const color = (l: THREE.SpotLight, k = 1) => ({ value: l.color.clone().lerp(new THREE.Color('#fff'), 0.45).multiplyScalar(l.intensity * k) })
+  const [ra0, ra1] = casa.focos
+  const deFuera: Sitio = {
+    fuera: true,
+    u: {
+      ...comun, uSombra: { value: sombraFuera }, uSombraMat: { value: casa.frente.shadow.matrix },
+      uFoco: { value: casa.frente.position }, uFocoMira: mirada(casa.frente), uFocoColor: color(casa.frente, 0.6), uFocoCono: { value: cono(casa.frente) },
+      uRasante0: { value: ra0.position }, uRasante1: { value: ra1.position }, uRasanteMira0: mirada(ra0), uRasanteMira1: mirada(ra1), uRasanteColor: color(ra0), uRasanteCono: { value: cono(ra0) },
+    },
+  }
+  const uSombra = { value: sombraDentro }
+  const uSombraMat = { value: foco.shadow.matrix }
+  const uFocoPuerta = { value: new THREE.Color() }
+  const deDentro: Sitio = { fuera: false, u: { ...comun, uSombra, uSombraMat, uFoco: { value: foco.position }, uFocoMira, uFocoColor: uFocoPuerta, uFocoCono: { value: cono(foco) } } }
   const puerta = crearHoja(vetas, PORTADA, deFuera)
   puerta.cerco(true)
   puerta.raiz.position.y = 0.002
@@ -126,11 +172,7 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
 
   // Dentro
   const N = ORDEN.length
-  const uFocoMira = { value: new THREE.Vector3() }
-  const uFocoColor = { value: new THREE.Color() }
-  const uCielo = { value: new THREE.Color() }
-  const uTierra = { value: new THREE.Color() }
-  const sala = crearSala(vetas, { uAmbiente, uAmbienteK, uSombraDe, uSombra: deDentro.uSombra, uSombraMat: { value: foco.shadow.matrix }, uFoco: { value: foco.position }, uFocoMira, uFocoColor, uCielo, uTierra }, lSala, { uCuna: casa.uCuna, uCunaLuz: casa.uCunaLuz }, aniso, N, SALAS, DENTRO.luz, DENTRO.calida)
+  const sala = crearSala(vetas, { uAmbiente, uAmbienteK, uSombraDe, uSombra, uSombraMat, uFoco: { value: foco.position }, uFocoMira, uFocoColor, uCielo, uTierra }, lSala, { uCuna: casa.uCuna, uCunaLuz: casa.uCunaLuz }, aniso, N, SALAS, DENTRO.luz, DENTRO.calida)
   escena.add(sala.g)
   const hojas: Hoja[] = ORDEN.map((m) => {
     const h = crearHoja(vetas, COMO_LA_FOTO[m], deDentro)
@@ -201,10 +243,12 @@ void main(){
   let llega: (() => void) | null = null
   let W = 1, H = 1, estrecho = false
   let encima = false
+  let plantada = false // la cámara no se mueve aunque la puerta se abra: para la imagen que cierra la página
   let bajo = -1 // la puerta de la fila que está bajo el cursor
   const tocado = { x: 9, y: 9 }
   const raton = { x: 0, y: 0, mx: 0, my: 0 }
-  const rendija = new Muelle(0, 0.09, 26, 5.5)
+  const rendija = new Muelle(0.085, 0.085, 26, 5.5) // entreabierta, como en la imagen de carga
+  const pesa = PORTADA.tirador === 'barra' // blindada: tarda más en arrancar y en parar
   const manivela = new Muelle(0, 0, 190, 19)
   const g = new Muelle(0, 0, 46, 13.5)
   let libre = false
@@ -222,7 +266,8 @@ void main(){
   /** Polvo y respiración de la puerta: se apagan solos si nadie toca nada, y la escena deja de dibujarse */
   let vida = 1, tocada = 0, pintado = 0
   let anterior = 0 // la fila en el fotograma de antes
-  const cal = calidad(movil)
+  const cal = calidad(movil, sinGrafica(r))
+  const pant = pantalla(r, vetas.uSesgo, uSombraDe, cal.blanda)
 
   const v = new THREE.Vector3()
   const a = new THREE.Vector3()
@@ -237,36 +282,37 @@ void main(){
 
   function coloca(dt: number) {
     const inerte = quieto ? 0 : 1
-    raton.x = damp(raton.x, raton.mx, 3.2, dt)
-    raton.y = damp(raton.y, raton.my, 3.2, dt)
+    const sigue = (a: number, b: number) => (Math.abs(a - b) < 0.006 ? a : damp(a, b, 4.2, dt))
+    raton.x = sigue(raton.x, raton.mx)
+    raton.y = sigue(raton.y, raton.my)
 
-    // La puerta de la portada: respira entreabierta y, al pulsarla, baja la manilla y cede
+    // La puerta de la portada: respira entreabierta y, al pulsarla, da la vuelta la cerradura (o baja la manilla) y cede
     const T = t * TIEMPO
-    const abierta = lugar === 'fuera' ? 0 : masSuave(entre(T, 0.44, 2.5) ** 0.88)
-    rendija.meta = encima ? 0.24 : 0.085 + Math.sin(reloj * 1.1) * 0.018 * inerte * vida
+    const abierta = lugar === 'fuera' ? 0 : masSuave(entre(T, pesa ? 0.5 : 0.44, pesa ? 2.62 : 2.5) ** (pesa ? 1.02 : 0.88))
+    rendija.meta = encima ? 0.24 : 0.085 + Math.sin(reloj * 1.1) * 0.018 * inerte
     rendija.paso(dt)
-    manivela.meta = lugar === 'fuera' ? (encima ? 0.75 : 0) : T < 0.8 ? 1 : 0
+    manivela.meta = lugar === 'fuera' ? (encima ? (pesa ? 0.35 : 0.75) : 0) : T < 0.8 ? 1 : 0
     manivela.paso(dt)
     puerta.manilla(manivela.x)
     // El resbalón salta, la hoja vence su peso, corre y se frena contra el tope
-    const salta = T > 0.26 ? Math.sin((T - 0.26) * 15) * Math.exp((0.26 - T) * 6.5) * 0.022 : 0
+    const salta = T > 0.26 ? Math.sin((T - 0.26) * (pesa ? 11 : 15)) * Math.exp((0.26 - T) * (pesa ? 5 : 6.5)) * (pesa ? 0.03 : 0.022) : 0
     const frena = Math.sin(Math.max(0, T - 2.2) * 4.6) * Math.exp(-Math.max(0, T - 2.2) * 2.4) * 0.07 * entre(T, 2.2, 2.6)
     const hueco = mezcla(Math.max(0, rendija.x), 1.84, abierta) + salta + frena
     puerta.abre(-hueco)
 
     // Cruzar: un solo movimiento, que arranca despacio y se posa al otro lado
-    const k = masSuave(entre(T, 0.55, TIEMPO))
+    const k = plantada ? 0 : masSuave(entre(T, 0.55, TIEMPO))
     camFuera(a)
     camSala(g.x, b)
     const pos = cam.position
     const kx = suave(entre(k, 0, 0.5))
     // Un paso corto hacia atrás para dejar sitio, como ante cualquier puerta
-    pos.z = mezcla(a.z, b.z, k) + (lugar === 'fuera' ? 0 : suave(entre(T, 0, 0.7)) * (1 - suave(entre(T, 0.7, 2))) * 0.12 * inerte)
+    pos.z = mezcla(a.z, b.z, k) + (lugar === 'fuera' || plantada ? 0 : suave(entre(T, 0, 0.7)) * (1 - suave(entre(T, 0.7, 2))) * 0.12 * inerte)
     // Primero se centra con el hueco, lo cruza y luego se abre hacia la fila
     const cruce = -0.02
     pos.x = k < 0.5 ? mezcla(a.x, cruce, kx) : mezcla(cruce, b.x, suave(entre(k, 0.62, 1)))
     if (t >= 1) pos.copy(b)
-    else pos.y = mezcla(a.y, b.y, k) + Math.sin(entre(T, 0.8, 3.6) * Math.PI * 4) * 0.009 * inerte
+    else pos.y = mezcla(a.y, b.y, k) + (plantada ? 0 : 1) * Math.sin(entre(T, 0.8, 3.6) * Math.PI * 4) * 0.009 * inerte
     const pasoFuera = 1 - k
     pos.x += raton.x * (0.2 * pasoFuera + 0.09 * k) * inerte
     pos.y -= raton.y * (0.1 * pasoFuera + 0.045 * k) * inerte
@@ -371,6 +417,7 @@ void main(){
     uTierra.value.copy(cenital.groundColor).multiplyScalar(cenital.intensity)
     foco.intensity = mezcla(30, 33, den) * (1 + 0.12 * c)
     uFocoColor.value.copy(foco.color).multiplyScalar(foco.intensity)
+    uFocoPuerta.value.set(1, 1, 1).lerp(foco.color, 0.3).multiplyScalar(foco.intensity * 0.8)
     sitio(lx, a)
     foco.target.position.set(a.x + 0.02, 0.95, a.z + 0.7 * c)
     foco.position.set(a.x - 1.75, 3.7, a.z + 3.3 + 0.7 * c)
@@ -449,7 +496,7 @@ void main(){
     aplica()
     const act = coloca(dt)
     refleja()
-    r.render(escena, cam)
+    pant.mueve(escena, cam, dt)
     const w = PORTADA.ancho / 2000
     const p = lugar === 'fuera' ? [esquina(-w, PORTADA.alto / 1000), esquina(w, 0)] : [[0, 0], [0, 0]]
     const caja = [p[0][0], p[0][1], p[1][0] - p[0][0], p[1][1] - p[0][1]].map((q) => Math.round(q * 2) / 2) as Aviso['caja']
@@ -464,8 +511,15 @@ void main(){
 
   let corrige: 'sube' | 'baja' | false = false // hay que cambiar de nitidez en el próximo momento tranquilo
   let movia = false
+  let reposa = false // nada se mueve: toca el fotograma definitivo
   const bucle = (ms: number) => {
     cuadro = 0
+    // Todo quieto: en vez de repetir el mismo dibujo, se afina
+    if (reposa) {
+      antes = 0
+      if (pant.afina(escena, cam)) pide()
+      return
+    }
     const seguido = antes > 0
     const real = seguido ? Math.max(0, ms - antes) / 1000 : 1 / 60
     // Con todo quieto menos el polvo, basta la mitad de los fotogramas
@@ -474,8 +528,8 @@ void main(){
     const inicio = performance.now()
     // El movimiento va con el reloj: en un aparato lento hay menos fotogramas, no más lentitud
     const dt = Math.min(0.1, real || 0.016)
-    vida = damp(vida, !quieto && ms - tocada < (lugar === 'fuera' ? 14000 : 6000) ? 1 : 0, 1.4, dt)
-    if (vida < 0.01) vida = 0
+    vida = damp(vida, !quieto && ms - tocada < 200 ? 1 : 0, 7, dt)
+    if (vida < 0.02) vida = 0
     reloj += dt * vida
     if (lugar === 'cruzando') {
       t = Math.min(1, t + dt / TIEMPO)
@@ -509,7 +563,7 @@ void main(){
       medir()
     }
     const act = pinta(dt)
-    const raton2 = Math.abs(raton.x - raton.mx) + Math.abs(raton.y - raton.my) > 0.002
+    const raton2 = Math.max(Math.abs(raton.x - raton.mx), Math.abs(raton.y - raton.my)) >= 0.006
     const marcha = (['cx', 'cy', 'w', 'h'] as const).some((q) => Math.abs(marco[q] - quiere[q]) > 0.0004)
     const meneo = poses.some((q) => q.vaiven.v !== 0 || q.atento.v !== 0) || manivela.v !== 0
     const sigue = lugar === 'cruzando' || mueve || act || cogida || raton2 || marcha || meneo || (rendija.v !== 0 && encima)
@@ -517,33 +571,36 @@ void main(){
     if (!sigue) cal.olvida()
     movia = sigue
     canal.datos = { nivel: cal.nivel, niveles: cal.niveles, js: performance.now() - inicio }
-    if (sigue || vida > 0 || rendija.v !== 0 || corrige) pide()
-    else antes = 0
+    reposa = !(sigue || vida > 0 || rendija.v !== 0 || corrige)
+    pide()
   }
   // Un gesto corto pero decidido basta para pasar una puerta
   const posa = (x: number) => (Math.abs(x - desde) > 0.2 && Math.abs(x - desde) < 1 ? desde + Math.sign(x - desde) : Math.round(x))
   const pide = () => {
     if (vivo && visto && !cuadro) cuadro = requestAnimationFrame(bucle)
   }
+  const despierta = () => {
+    reposa = false
+    pide()
+  }
   /** Alguien ha tocado algo: la escena despierta */
   const toca = () => {
     tocada = performance.now()
     if (!vida) antes = 0
-    pide()
+    despierta()
   }
   const medir = () => {
     W = lienzo.clientWidth || 1
     H = lienzo.clientHeight || 1
     estrecho = W / H < 0.85
-    r.setPixelRatio(cal.dpr)
-    r.setSize(W, H, false)
+    pant.mide(W, H, cal.densidad(W * H), cal.dpr)
     const e = Math.min(1, cal.dpr) * (movil ? 0.42 : 0.5)
     espejo.setSize(Math.round(W * e), Math.round(H * e))
     for (const q of [borron, reflejo]) q.setSize(Math.round((W * e) / 2), Math.round((H * e) / 2))
     firmaReflejo = NaN
     cam.aspect = W / H
     pinta(0.0001)
-    pide()
+    despierta()
   }
   const encuadra = () => {
     quiere.w = quiere.x1 - quiere.x0
@@ -563,7 +620,7 @@ void main(){
     cerca.meta = q === 'detalle' ? 1 : 0
     giro.meta = q === 'perfil' ? -0.72 : q === 'abierta' ? -0.2 : 0
     directo()
-    pide()
+    toca()
   }
   const rayo = new THREE.Raycaster()
   const p2 = new THREE.Vector2()
@@ -586,7 +643,7 @@ void main(){
     sombrea(true)
     firmaReflejo = NaN
     refleja()
-    r.render(escena, cam)
+    pant.prueba(escena, cam, 1)
   }
   if (!vivo) throw new Error('Cerrado')
   // Con todo caliente, cuánto cuesta el momento más cargado: a tamaño entero y a un cuarto, sin tocar el lienzo
@@ -594,7 +651,6 @@ void main(){
     const gl = r.getContext()
     const uno = new Uint8Array(4)
     const cuesta = (parte: number) => {
-      r.setViewport(0, 0, W * parte, H * parte)
       let mejor = Infinity
       // Varios fotogramas seguidos: la gráfica tarda un momento en despertar y cuenta el mejor
       const hasta = performance.now() + 90
@@ -602,7 +658,7 @@ void main(){
         const q = performance.now()
         firmaReflejo = NaN
         refleja()
-        r.render(escena, cam)
+        pant.prueba(escena, cam, parte)
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno)
         mejor = Math.min(mejor, performance.now() - q)
       }
@@ -615,15 +671,24 @@ void main(){
     cuesta(0.5)
     const [todo, cuarto] = [cuesta(1), cuesta(0.5)]
     const punto = Math.max(0, (todo - cuarto) / 0.75)
-    cal.elige(Math.max(0, todo - punto), (punto * 1e6) / (W * H * cal.dpr ** 2), W * H)
+    const porMillon = (punto * 1e6) / (W * H * cal.dpr ** 2)
+    cal.elige(Math.max(0, todo - punto), porMillon, W * H)
+    pant.coste(Math.max(0, todo - punto), porMillon)
     lugar = 'fuera'
     t = de
-    r.setViewport(0, 0, W, H)
     manivela.ya(0)
     medir()
   }
   tocada = performance.now()
   ro.observe(lienzo)
+  // La madera grande llega después, sin prisa, y solo si la conexión no va contada
+  const red = (navigator as { connection?: { saveData?: boolean } }).connection
+  if (!cal.fija && !red?.saveData) vetas.mejora(movil, () => vivo).then((si) => { if (si) mejorada() }, () => {})
+  const mejorada = () => {
+    if (!reposa) return
+    pant.repasa()
+    pide()
+  }
 
   return {
     entrar(deGolpe) {
@@ -744,15 +809,9 @@ void main(){
       const c = new THREE.PerspectiveCamera(16, ancho / alto, 0.1, 40)
       const D = Math.max((al + 0.24) / (2 * Math.tan((8 * Math.PI) / 180)), (an + 0.3) / (2 * Math.tan((8 * Math.PI) / 180) * (ancho / alto)))
       c.position.copy(h.raiz.position).add(v.set(0, al / 2, D))
-      r.setPixelRatio(1)
-      r.setSize(ancho, alto, false)
       sombrea(true)
-      r.render(escena, c)
+      const sal = pant.foto(escena, c, ancho, alto)
       sombrea(true)
-      const sal = document.createElement('canvas')
-      sal.width = ancho
-      sal.height = alto
-      sal.getContext('2d')!.drawImage(lienzo, 0, 0)
       for (const q of otros) q.visible = true
       escena.background = guarda.b
       escena.fog = guarda.f
@@ -768,7 +827,8 @@ void main(){
       toca()
     },
     /** Solo para pruebas: deja el cruce en un punto */
-    enPunto(x: number) {
+    enPunto(x: number, fino = false, fija = false) {
+      plantada = fija
       visto = false
       cancelAnimationFrame(cuadro)
       cuadro = 0
@@ -778,6 +838,8 @@ void main(){
         coloca((x * TIEMPO) / 39)
       }
       pinta(0.001)
+      // Para sacar las imágenes de carga: el fotograma definitivo, de una vez
+      if (fino) while (pant.afina(escena, cam));
     },
     parar() {
       vivo = false
@@ -793,7 +855,8 @@ void main(){
         for (const u of Object.values(m.uniforms ?? {})) if (u.value instanceof THREE.Texture) u.value.dispose()
         m.dispose()
       })
-      vetas.dispose()
+      vetas.tirar()
+      pant.tirar()
       for (const q of [estudio, espejo, borron, reflejo]) q.dispose()
       plano.geometry.dispose()
       mBorra.dispose()

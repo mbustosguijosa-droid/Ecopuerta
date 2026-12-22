@@ -22,9 +22,9 @@ ul,ol{margin:0;padding:0;list-style:none}
 .portada-texto .s-entradilla{margin-top:24px;max-width:29ch}.portada-texto .portada-corta{display:none}
 .portada-puerta{position:absolute;pointer-events:auto;padding:0;border:0;background:none;color:var(--s-noche);cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:4px}
 .portada-puerta:focus-visible{outline:3px solid var(--s-luz);outline-offset:12px}
-/* La llamada sale de la manilla */
-.portada-puerta span{position:absolute;left:14%;top:54%;transform:translate(0,14px);padding:12px 18px;border-radius:var(--s-r-hoja);background:var(--s-luz);font:640 var(--s-t-texto)/1.2 var(--s-familia-texto);white-space:nowrap;box-shadow:var(--s-sombra-hoja);transition:background-color var(--s-gesto),transform var(--s-hoja) var(--s-abrir)}
-.portada-puerta i{position:absolute;left:7%;top:54%;width:18px;height:18px;margin:-9px;border-radius:50%}
+/* La llamada sale de la barra */
+.portada-puerta span{position:absolute;left:18%;top:54%;transform:translate(0,14px);padding:12px 18px;border-radius:var(--s-r-hoja);background:var(--s-luz);font:640 var(--s-t-texto)/1.2 var(--s-familia-texto);white-space:nowrap;box-shadow:var(--s-sombra-hoja);transition:background-color var(--s-gesto),transform var(--s-hoja) var(--s-abrir)}
+.portada-puerta i{position:absolute;left:11.5%;top:54%;width:18px;height:18px;margin:-9px;border-radius:50%}
 .portada-puerta i::before,.portada-puerta i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--s-luz);opacity:0;animation:onda 2.8s 1.2s var(--s-abrir) 4}
 .portada-puerta i::after{animation-delay:1.55s}
 .portada-puerta[aria-busy] span{animation:espera 1.1s ease-in-out infinite alternate}

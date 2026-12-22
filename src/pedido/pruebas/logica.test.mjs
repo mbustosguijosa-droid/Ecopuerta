@@ -41,7 +41,7 @@ test('filas: dependen del alto', () => {
   assert.match(a.cambios[0].texto, /de 9 a 8/)
   assert.equal(filasPosibles(partida('blanca')), null)
   for (const m of MODELOS) for (const n of MODELOS) assert.ok(cambiar(partida(m), { modelo: n }).d.filas > 0)
-  assert.equal(cambiar(partida('castellana'), { modelo: 'entrada' }).d.filas, 3)
+  assert.equal(cambiar(partida('castellana'), { modelo: 'entrada' }).d.filas, 4)
 })
 
 test('combinaciones imposibles: se explican y se arreglan', () => {

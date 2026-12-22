@@ -5,10 +5,10 @@
 const META = 9 // ms de gráfica por fotograma: deja sitio al resto de la página a 60 por segundo
 const JUSTO = 1000 / 60
 
-export function calidad(movil: boolean) {
+export function calidad(movil: boolean, blanda: boolean) {
   const tope = Math.min(devicePixelRatio, movil ? 1.75 : 2)
-  // De menos a más; por debajo de 1 solo se llega sin tarjeta gráfica o con una muy antigua
-  const niveles = [0.5, 0.65, 0.8, 1, 1.25, 1.5, 1.75, 2].filter((q) => q < tope).concat(tope)
+  // De menos a más. Por debajo de 1 solo si no hay tarjeta gráfica y dibuja el procesador
+  const niveles = [...(blanda ? [0.5, 0.65, 0.8] : []), 1, 1.25, 1.5, 1.75, 2].filter((q) => q < tope).concat(tope)
   let n = niveles.length - 1
   let techo = n
   // Para medir en igualdad de condiciones: ?nitidez=1 la deja fija
@@ -23,6 +23,15 @@ export function calidad(movil: boolean) {
   let sobrado = 0 // tandas seguidas sin perder un fotograma
   let subida = false
   return {
+    blanda,
+    fija: fija > 0,
+    /** Puntos de verdad de la pantalla, para el fotograma definitivo: hasta 3, mientras quepan en la memoria */
+    densidad(area: number) {
+      if (fija > 0) return niveles[n]
+      const memoria = (navigator as { deviceMemory?: number }).deviceMemory ?? 8
+      const cabe = (movil ? 5e6 : 9.5e6) * (memoria < 4 ? 0.6 : 1)
+      return Math.max(Math.min(1, devicePixelRatio), Math.min(devicePixelRatio, 3, Math.sqrt(cabe / area)))
+    },
     get dpr() { return niveles[n] },
     get nivel() { return n },
     get niveles() { return niveles.length },
@@ -55,7 +64,7 @@ export function calidad(movil: boolean) {
       if (m < JUSTO * 1.12) {
         // Va sobrado: se prueba un escalón más, porque una gráfica en reposo mide peor de lo que es
         subida = false
-        if (++sobrado < 5 || n >= techo) return false
+        if (++sobrado < 2 || n >= techo) return false
         sobrado = 0
         subida = true
         n++

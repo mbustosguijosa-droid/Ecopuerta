@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { lamina, type Pieza } from './plano'
+import type { Vetas } from './vetas'
 
 /** Halo suave para luces, sombras de contacto y resplandores. */
 export function halo(paradas: [number, string][], w = 256, h = 256, caja = false) {
@@ -36,8 +37,8 @@ const une = (g: THREE.BufferGeometry[]) => mergeGeometries(g.map((q) => (q.index
 
 /** Hasta dónde llega la luz guardada en la lámina: en la imagen va la raíz, para no perder pasos en lo oscuro. */
 export const TOPE_LUZ = 3
-/** Un fondo petróleo parejo: ninguna zona grande baja a negro. */
-const FONDO = new THREE.Color('#0b2f3c')
+/** Un fondo verde parejo: ninguna zona grande baja a negro. */
+const FONDO = new THREE.Color('#134b3d')
 
 /** La luz de casa que sale por el hueco: la recorta la hoja, y el borde se ablanda al alejarse. */
 export const CUNA = `
@@ -54,10 +55,10 @@ vec3 cuna(vec3 p){
 }`
 
 /** Fachada con la luz ya calculada: un color por la luz de la lámina, y nada más que hacer por píxel. */
-function materialCasa(vetas: THREE.Texture, luz: THREE.Texture | null, cuna: Record<string, THREE.IUniform>) {
+function materialCasa(vetas: Vetas, luz: THREE.Texture | null, cuna: Record<string, THREE.IUniform>) {
   return new THREE.ShaderMaterial({
     fog: true, dithering: true,
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uLuz: { value: luz }, uVeta: { value: vetas }, uFondo: { value: FONDO }, ...cuna },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uLuz: { value: luz }, uVeta: vetas.uVeta, uFondo: { value: FONDO }, ...cuna },
     vertexShader: `#include <common>
 #include <fog_pars_vertex>
 attribute vec2 uv1,aBase;attribute vec3 color;varying vec2 vLuz,vVeta,vBase;varying vec3 vCol,vSitio;varying float vArriba;
@@ -71,11 +72,11 @@ void main(){
     fragmentShader: `#include <common>
 #include <dithering_pars_fragment>
 #include <fog_pars_fragment>
-uniform sampler2D uLuz,uVeta;uniform vec3 uFondo;varying vec2 vLuz,vVeta,vBase;varying vec3 vCol,vSitio;varying float vArriba;
+uniform sampler2D uLuz;uniform highp sampler2DArray uVeta;uniform vec3 uFondo;varying vec2 vLuz,vVeta,vBase;varying vec3 vCol,vSitio;varying float vArriba;
 ${CUNA}
 void main(){
   vec3 l=texture2D(uLuz,vLuz).rgb;l*=l*${TOPE_LUZ.toFixed(1)};
-  vec3 c=vCol*(1.+vBase.y*(texture2D(uVeta,vVeta).b-.5)*.42);
+  vec3 c=vCol*(1.+vBase.y*(texture(uVeta,vec3(vVeta,0.)).r-.76)*1.1);
   // El canto de cada tabla coge luz por arriba y la pierde por abajo
   l*=1.+vBase.y*vArriba*.45;
   if(uCuna.w>0.&&vArriba>.5)l+=cuna(vSitio);
@@ -107,7 +108,7 @@ void main(){
   vec3 foco=normalize((viewMatrix*vec4(-.3,.75,.6,0.)).xyz);
   float d=dot(n,foco);
   float brillo=pow(max(0.,dot(n,normalize(foco+v))),18.);
-  vCol=instanceColor*l*(.62+.75*max(0.,d)+.12*d)+l*brillo*.07+vec3(.0012,.0045,.0055);
+  vCol=instanceColor*l*(.62+.75*max(0.,d)+.12*d)+l*brillo*.07+vec3(.0012,.0062,.0038);
 }`,
     fragmentShader: `#include <common>
 #include <dithering_pars_fragment>
@@ -124,7 +125,7 @@ void main(){
 }
 
 /** La casa al anochecer: portal rehundido, listones con luz, tablas a los lados, escalón y maceteros. */
-export function crearFachada(vetas: THREE.Texture, luz: THREE.Texture | null, W: number, H: number, colores: { pared: string; tabla: string; metal: string; suelo: string; calle: string; luz: string }) {
+export function crearFachada(vetas: Vetas, luz: THREE.Texture | null, W: number, H: number, colores: { pared: string; tabla: string; metal: string; suelo: string; calle: string; luz: string }) {
   const g = new THREE.Group()
   // Lo que se ve va aparte de las luces: así se puede quitar del reflejo sin tocarlas
   const malla = new THREE.Group()
@@ -159,7 +160,7 @@ export function crearFachada(vetas: THREE.Texture, luz: THREE.Texture | null, W:
   const pared = new THREE.Shape([[-AN, 0], [-mW, 0], [-mW, H + 0.03], [mW, H + 0.03], [mW, 0], [AN, 0], [AN, AL], [-AN, AL]].map(([a, b]) => new THREE.Vector2(a, b)))
   pinta(new THREE.ExtrudeGeometry(pared, { depth: 0.16, bevelEnabled: false }).translate(0, 0, -0.17), colores.pared, 175, 0.5, { ve: '+z' })
   // Entrecalles finas: paneles grandes y juntas en sombra
-  for (const s of [-1, 1]) for (const y of [0.78, 1.56, 2.34]) pinta(new THREE.BoxGeometry(AN - mW, 0.007, 0.004).translate(s * (mW + (AN - mW) / 2), y, -0.0095), '#082029', 40, 0, { ve: '+z' })
+  for (const s of [-1, 1]) for (const y of [0.78, 1.56, 2.34]) pinta(new THREE.BoxGeometry(AN - mW, 0.007, 0.004).translate(s * (mW + (AN - mW) / 2), y, -0.0095), '#06281f', 40, 0, { ve: '+z' })
 
   // Celosías iluminadas a los dos lados de la puerta
   const mLuz = new THREE.MeshBasicMaterial({ map: halo([[0, '#a8683c'], [0.16, '#ffc27a'], [0.5, '#ffd9a0'], [0.84, '#ffbd70'], [1, '#9c5f36']], 4, 256, true), toneMapped: false })
@@ -177,7 +178,7 @@ export function crearFachada(vetas: THREE.Texture, luz: THREE.Texture | null, W:
     for (let i = 0; i < 24; i++) {
       const b = caja(5.4, 0.158, 0.035, 0.007)
       const uv = b.attributes.uv
-      for (let k = 0; k < uv.count; k++) uv.setXY(k, b.attributes.position.getY(k) * 0.9 + i * 0.31, b.attributes.position.getX(k) * 0.22 + i * 0.17)
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, (b.attributes.position.getY(k) + i * 0.1333 + 0.067) / 0.8, b.attributes.position.getX(k) / 2 + i * 0.17)
       pinta(b.translate(s * (AN + 0.1 + 2.7), 0.09 + i * 0.166, FON), colores.tabla, 46, 0.52, { ve: '+z' }, 0.88 + azar() * 0.24, 1)
     }
     // Un fondo detrás, para que por las juntas no se vea el interior
@@ -190,7 +191,7 @@ export function crearFachada(vetas: THREE.Texture, luz: THREE.Texture | null, W:
   pinta(caja(AN * 2 + 0.9, 0.16, 2.1, 0.012).translate(0, -0.08, 1.02), colores.suelo, 120, 0.4, { ve: '+y+z' })
   pinta(caja(AN * 2 + 1.9, 0.14, 1.5, 0.012).translate(0, -0.23, 2.0), colores.suelo, 70, 0.4, { ve: '+y+z' })
   pinta(new THREE.PlaneGeometry(30, 14).rotateX(-Math.PI / 2).translate(0, -0.3, 6), colores.calle, 9, 0)
-  pinta(caja(1.05, 0.012, 0.56, 0.005).translate(0, 0.006, 0.62), '#0b2c38', 90, 0, { ve: '+y+z' })
+  pinta(caja(1.05, 0.012, 0.56, 0.005).translate(0, 0.006, 0.62), '#1b4539', 90, 0, { ve: '+y+z' })
 
   // Boj en maceteros. Cada hoja es un óvalo doblado por su nervio, con el tamaño y el giro que le toque
   const hoja = new THREE.BufferGeometry()
@@ -246,7 +247,7 @@ export function crearFachada(vetas: THREE.Texture, luz: THREE.Texture | null, W:
       const u = (((Math.PI - b) / (Math.PI * 2)) % 1 + 1) % 1
       donde.set([e[0] + (e[2] - e[0]) * u, e[1] + (e[3] - e[1]) * (1 - a / Math.PI)], n * 2)
       // Brotes claros fuera, sombra dentro
-      hojas.setColorAt(n++, col.setHSL(0.39 + hondo * 0.05 - azar() * 0.05, 0.3 + azar() * 0.12, (0.23 + azar() * 0.09) * (1 - hondo * 0.6)))
+      hojas.setColorAt(n++, col.setHSL(0.345 + hondo * 0.05 - azar() * 0.06, 0.36 + azar() * 0.14, (0.25 + azar() * 0.09) * (1 - hondo * 0.6)))
     }
   })
   hoja.setAttribute('aDonde', new THREE.InstancedBufferAttribute(donde, 2))

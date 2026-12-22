@@ -65,7 +65,7 @@ def pintado(nombre, rgb=None, luz=0):
 
 mc = pintado('casa')
 casa = malla('casa', E['casa']['p'], mc, E['casa']['uv'], E['casa']['c'])
-malla('puerta', E['puerta']['p'], pintado('puerta', (0.42, 0.2, 0.09)))
+malla('puerta', E['puerta']['p'], pintado('puerta', (0.3, 0.14, 0.06)))
 malla('celosia', E['celosia']['p'], pintado('celosia', (1, 0.56, 0.24), 3.2))
 
 L = E['luces']

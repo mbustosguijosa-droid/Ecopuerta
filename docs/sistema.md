@@ -66,6 +66,8 @@ Orden de la página: noche, sala, claro, sala, salvia, noche. Nunca dos claras s
 
 **Escena 3D** (`src/sistema/escena.ts`). Fuera anochece y lo único cálido es la rendija. Al cruzar, esa luz queda arriba a la izquierda y cae sobre la madera; sombras largas y blandas, nunca negras. El color de la sala se funde de una puerta a otra durante el recorrido, sin borde vertical. La pared es fondo y usa estos mismos verdes, para que no se note dónde acaba el lienzo y empieza la página.
 
+**Maderas de la escena** (`src/fotos/veta`). Pino, sapelli y nogal están calculados de cero con `scripts/veta.py`: no salen de fotos ni de bancos de texturas, así que no hay licencia que citar. Los tonos se midieron en las fotos del taller y están en `src/mundo/materiales.ts`. Las que acaban en `-m` son la primera carga; las grandes llegan después (`-s` en el móvil). La luz de la fachada y de la sala se precalcula con `scripts/horneado`: si cambia un color de `escena.ts` o la puerta de la portada, hay que volver a sacarla y repetir las imágenes de carga (`cartel*` y `abierta*`).
+
 ## Paredes
 Ningún fondo es un color liso ni un degradado suelto. Las paredes de `src/salas` están modeladas e iluminadas en 3D, y luego se pintan con los verdes de arriba:
 
