@@ -1,126 +1,68 @@
+@import '@fontsource-variable/ibarra-real-nova';
+@import '@fontsource-variable/figtree';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 html {
-  background: #0e110f;
+  background: #17452f;
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
 body {
-  background: #f2eee6;
-  color: #171c18;
-  font-family: 'Hanken Grotesk', sans-serif;
+  background: #f5f8f3;
+  color: #16241b;
+  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
-h1, h2, h3, p, li, figcaption, blockquote {
-  text-wrap: pretty;
-}
-h1, h2 {
-  text-wrap: balance;
-}
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
 :focus-visible {
-  outline: 2px solid #3fa45b;
+  outline: 3px solid #2b7343;
   outline-offset: 3px;
-  border-radius: 6px;
 }
+.oscuro :focus-visible,
+.oscuro:focus-visible { outline-color: #e7c487; }
+::selection { background: #a5dba6; color: #16241b; }
 
-html {
-  scroll-behavior: smooth;
-}
-
-::selection {
-  background: rgba(63, 164, 91, 0.35);
-}
-
-/* ---------- Liquid glass (sutil) ---------- */
-.liquid-glass {
-  background: rgba(255, 255, 255, 0.01);
-  background-blend-mode: luminosity;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border: none;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-  position: relative;
-  overflow: hidden;
-}
-
-.liquid-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.15) 20%,
-    rgba(255, 255, 255, 0) 40%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0.15) 80%,
-    rgba(255, 255, 255, 0.45) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* ---------- Liquid glass (intenso) ---------- */
-.liquid-glass-strong {
-  background: rgba(255, 255, 255, 0.01);
-  background-blend-mode: luminosity;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: none;
-  box-shadow: 4px 4px 4px rgba(0, 0, 0, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.15);
-  position: relative;
-  overflow: hidden;
-}
-
-.liquid-glass-strong::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(255, 255, 255, 0.2) 20%,
-    rgba(255, 255, 255, 0) 40%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0.2) 80%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* ---------- Tipografía de titulares ---------- */
-.font-heading {
-  font-weight: 340;
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 50, 'WONK' 0;
-}
-.font-heading em,
-.font-heading .em {
-  font-style: normal;
-  color: #2b7343;
-}
-.on-dark .font-heading em,
-.on-dark .font-heading .em,
-.on-dark.font-heading .em {
-  color: #a7dcb5;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@layer components {
+  .titulo {
+    font-family: 'Ibarra Real Nova Variable', Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.022em;
+    line-height: 0.96;
+  }
+  .btn {
+    @apply inline-flex whitespace-nowrap min-h-[52px] items-center justify-center rounded-[4px] px-6 text-[18px] font-semibold transition-[background-color,color,transform] duration-150 active:scale-[0.98];
   }
 }
 
+/* Marco de la puerta: tres piezas de sapelli (la veta sale de una foto de una puerta suya) */
+.marco { --g: 7.2%; filter: brightness(0.82); }
+.marco::before, .marco::after, .marco {
+  background: url('/img/veta-sapelli.webp') 0 0 / 60px 100% repeat-x;
+}
+.marco { background: none; }
+.marco::before, .marco::after { content: ''; position: absolute; top: 0; bottom: 0; width: var(--g); }
+.marco::before { left: 0; box-shadow: inset -3px 0 0 #1f0d07; }
+.marco::after { right: 0; box-shadow: inset 3px 0 0 #1f0d07; }
+
+/* Metro de carpintero: marcas cada centímetro y cada cinco */
+.metro {
+  height: 34px;
+  background:
+    repeating-linear-gradient(90deg, #3b1c12 0 2px, transparent 2px 60px) 0 0 / 100% 20px no-repeat,
+    repeating-linear-gradient(90deg, #3b1c12 0 1px, transparent 1px 12px) 0 0 / 100% 11px no-repeat,
+    #e7c487;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Brote del hero ---------- */
 /* ---------- Brote del hero ---------- */
 .plant-sway,
 .leaf-sway-l,
@@ -239,17 +181,6 @@ html {
   92% { transform: scaleX(0.3); }
 }
 
-/* ---------- Indicador de scroll ---------- */
-.scroll-cue {
-  animation: scroll-cue 2.4s ease-in-out infinite;
-  transform-origin: top;
-}
-@keyframes scroll-cue {
-  0% { transform: scaleY(0); opacity: 0; }
-  40% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1) translateY(16px); opacity: 0; }
-}
-
 /* ---------- Muestrario de materiales ---------- */
 .swatch-wood {
   background:
@@ -288,12 +219,10 @@ html {
   .leaf-sway-t,
   .plant-glow,
   .pollen circle,
-  .seal-spin,
   .glass-shine,
   .bf-flight,
   .bf-bob,
-  .bf-wing,
-  .scroll-cue {
+  .bf-wing {
     animation: none;
   }
 }

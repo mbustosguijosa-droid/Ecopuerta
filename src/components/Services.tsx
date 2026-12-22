@@ -1,105 +1,137 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
-import PhotoCycler from './PhotoCycler'
-import { SectionTitle, reveal } from './ui'
-import { SERVICES, pedirPresupuesto } from '../data'
+import { useReducedMotion } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import Lightbox from './Lightbox'
+import { Container } from './ui'
+import { INSTAGRAM_URL, SERVICES, pedirPresupuesto, type Photo } from '../data'
 
-/**
- * Servicios como índice: a la izquierda la lista, a la derecha una sola foto grande
- * que cambia con el servicio que miras (al pasar el cursor, al enfocarlo o al bajar).
- */
-export default function Services() {
-  const [active, setActive] = useState(0)
-  const rows = useRef<(HTMLLIElement | null)[]>([])
+type Service = (typeof SERVICES)[number]
 
-  // Al hacer scroll, el servicio que cruza el centro de la pantalla pasa a ser el activo.
+/** Foto grande del servicio. Con el cursor encima pasa a otra al azar; las miniaturas eligen una. */
+function Fotos({ photos, ratio, onOpen }: { photos: readonly Photo[]; ratio: string; onOpen: (p: Photo) => void }) {
+  const reduce = useReducedMotion()
+  const [i, setI] = useState(0)
+  const [encima, setEncima] = useState(false)
+
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(Number((e.target as HTMLElement).dataset.i))
-        }),
-      { rootMargin: '-45% 0px -45% 0px' },
+    if (!encima || reduce || photos.length < 2) return
+    const t = window.setInterval(
+      () => setI((c) => (c + 1 + Math.floor(Math.random() * (photos.length - 1))) % photos.length),
+      1900,
     )
-    rows.current.forEach((r) => r && io.observe(r))
-    return () => io.disconnect()
-  }, [])
-
-  const current = SERVICES[active]
+    return () => window.clearInterval(t)
+  }, [encima, reduce, photos.length])
 
   return (
-    <section id="servicios" aria-label="Servicios" className="scroll-mt-20 bg-paper-deep text-ink">
-      <div className="mx-auto max-w-page px-5 py-24 sm:px-8 md:py-32 lg:px-12">
-        <SectionTitle intro="Todo lo hacemos a medida: diseño, fabricación en el taller y montaje en tu casa.">
-          Lo que <span className="em">hacemos</span>
-        </SectionTitle>
+    <div>
+      <button
+        type="button"
+        onClick={() => onOpen(photos[i])}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setEncima(true)}
+        onPointerLeave={() => setEncima(false)}
+        aria-label={`Ampliar foto: ${photos[i].title}`}
+        className={`relative block w-full cursor-zoom-in overflow-hidden bg-salvia ${ratio}`}
+      >
+        {photos.map((p, n) => (
+          <img
+            key={p.src}
+            src={p.src}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${n === i ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
+      </button>
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+        {photos.map((p, n) => (
+          <li key={p.src}>
+            <button
+              type="button"
+              aria-pressed={n === i}
+              onClick={() => setI(n)}
+              className={`min-h-[44px] border-b-[3px] text-left text-[17px] leading-tight transition-colors ${
+                n === i ? 'border-hoja text-tinta' : 'border-transparent text-tinta-suave hover:border-hoja/40'
+              }`}
+            >
+              {p.title}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
 
-        <div className="mt-16 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
-          <ol className="lg:col-span-6">
-            {SERVICES.map((s, i) => {
-              const on = i === active
-              return (
-                <li
-                  key={s.key}
-                  data-i={i}
-                  ref={(el) => (rows.current[i] = el)}
-                  onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}
-                  onFocus={() => setActive(i)}
-                  className="border-t border-ink/15 py-10 last:border-b lg:py-14"
-                >
-                  <motion.div {...reveal}>
-                    <h3
-                      className={`font-heading text-[2.2rem] leading-[1.05] tracking-[-0.02em] transition-colors duration-500 sm:text-5xl lg:text-[3.4rem] ${
-                        on ? 'text-ink' : 'text-ink lg:text-ink/35'
-                      }`}
-                    >
-                      {s.title}
-                    </h3>
+function Texto({ s }: { s: Service }) {
+  return (
+    <div>
+      <h3 className="titulo text-[clamp(2.4rem,4.6vw,4.2rem)]">{s.title}</h3>
+      <p className="mt-5 max-w-[40ch] text-[19px] text-tinta-suave">{s.body}</p>
+      <a
+        href="#presupuesto"
+        onClick={() => pedirPresupuesto({ tipo: s.quoteType })}
+        className="btn mt-7 bg-hoja text-white hover:bg-pared"
+      >
+        Pedir presupuesto
+      </a>
+    </div>
+  )
+}
 
-                    {/* En móvil, la foto va con su servicio */}
-                    <div className="relative mt-6 aspect-[4/3] overflow-hidden rounded-[4px] bg-ink/10 lg:hidden">
-                      <PhotoCycler photos={[...s.photos]} overlay={false} />
-                    </div>
+/** Lo que hacen, contado con sus trabajos reales. Cada servicio tiene su propia composición. */
+export default function Services() {
+  const [abierta, setAbierta] = useState<Photo | null>(null)
+  const [puertas, armarios, hogar] = SERVICES
+  return (
+    <section id="trabajos" className="bg-cal py-20 md:py-32">
+      <Container>
+        <h2 className="titulo max-w-[13ch] text-[clamp(3rem,8vw,7rem)]">Esto sale de nuestro taller</h2>
 
-                    <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-soft">{s.body}</p>
-                    <p className="mt-4 text-[15px] text-ink/70">{s.tags.join(' · ')}</p>
-                    <a
-                      href="#presupuesto"
-                      onClick={() => pedirPresupuesto(s.quoteType)}
-                      className="mt-6 inline-flex items-center gap-2 text-[15px] font-medium text-eco-ink underline decoration-eco-ink/30 underline-offset-[6px] transition-colors hover:decoration-eco-ink"
-                    >
-                      Pedir presupuesto
-                    </a>
-                  </motion.div>
-                </li>
-              )
-            })}
-          </ol>
+        <div className="mt-14 grid gap-10 md:mt-24 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-7 max-md:order-2">
+            <Fotos photos={puertas.photos} ratio="aspect-[4/5]" onOpen={setAbierta} />
+          </div>
+          <div className="md:col-span-5 md:pb-16 md:pl-6">
+            <Texto s={puertas} />
+          </div>
+        </div>
+      </Container>
 
-          {/* Foto grande, fija mientras recorres la lista (solo escritorio) */}
-          <div className="hidden lg:col-span-6 lg:block">
-            <div className="sticky top-24">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] bg-ink/10 shadow-[0_40px_80px_-40px_rgba(40,25,10,.5)]">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={current.key}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0, scale: 1.04 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <PhotoCycler photos={[...current.photos]} overlay={false} />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              <p className="mt-3 text-sm text-ink-soft">
-                {current.title}. Pasa el cursor por la foto para ver otra.
-              </p>
-            </div>
+      {/* El vestidor y el armario van a lo ancho: son los que ocupan una pared */}
+      <div className="mt-24 bg-salvia md:mt-36">
+        <div className="mx-auto grid max-w-[1600px] md:grid-cols-12 md:items-center">
+          <div className="px-5 py-14 sm:px-8 md:col-span-5 md:pl-12 md:pr-10 xl:pl-[max(3rem,calc((100vw_-_1320px)/2_+_3rem))]">
+            <Texto s={armarios} />
+          </div>
+          <div className="px-5 pb-10 md:col-span-7 md:px-0 md:pb-6">
+            <Fotos photos={armarios.photos} ratio="aspect-[1/1] md:aspect-[8/7]" onOpen={setAbierta} />
           </div>
         </div>
       </div>
+
+      <Container className="mt-24 md:mt-36">
+        <div className="grid gap-10 md:grid-cols-12 md:items-start">
+          <div className="order-2 md:col-span-6 md:col-start-7">
+            <Fotos photos={hogar.photos} ratio="aspect-[5/6]" onOpen={setAbierta} />
+          </div>
+          <div className="order-1 md:col-span-5 md:row-start-1 md:pt-10">
+            <Texto s={hogar} />
+            <p className="mt-14 max-w-[36ch] text-tinta-suave">
+              Vamos subiendo más trabajos a{' '}
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-hoja underline underline-offset-4 hover:text-pared"
+              >
+                nuestro Instagram
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+      </Container>
+      <Lightbox photo={abierta} onClose={() => setAbierta(null)} />
     </section>
   )
 }

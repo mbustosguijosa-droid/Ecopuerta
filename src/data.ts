@@ -1,5 +1,5 @@
 // Datos de la empresa — editar aquí para actualizar toda la web.
-import type { Photo } from './components/PhotoCycler'
+export type Photo = { src: string; alt: string; title: string }
 
 export const CONTACT_EMAIL = 'ecopuerta@me.com'
 export const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
@@ -11,12 +11,12 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/ecopuerta_me/'
 // ---------- Fotos ----------
 // Para añadir fotos: copiarlas en /public/img y añadirlas a la lista que toque.
 export const PHOTOS = {
-  puertasLacadas: { src: '/img/puertas-lacadas.webp', alt: 'Dos puertas de interior lacadas en blanco con fresados horizontales' },
-  vestidor: { src: '/img/vestidor.webp', alt: 'Vestidor en U con iluminación LED, cajonera central y barras de colgar' },
-  armario: { src: '/img/armario-empotrado.webp', alt: 'Armario empotrado de siete puertas lacadas en blanco con molduras clásicas' },
-  seguridad: { src: '/img/puerta-seguridad.webp', alt: 'Puerta de seguridad con acabado madera, tirador largo de acero y bisagras reforzadas' },
-  castellana: { src: '/img/puerta-castellana.webp', alt: 'Puerta castellana de pino con cuarterones de sapelli, recién salida del taller' },
-  entradaSapelli: { src: '/img/puerta-entrada-sapelli.webp', alt: 'Puerta de entrada en sapelli con cuarterones, pomo central y cerradura de seguridad dorada' },
+  puertasLacadas: { src: '/img/puertas-lacadas.webp', title: 'Puertas lacadas con fresado', alt: 'Dos puertas de interior lacadas en blanco con fresados horizontales' },
+  vestidor: { src: '/img/vestidor.webp', title: 'Vestidor en U con luz integrada', alt: 'Vestidor en U con iluminación LED, cajonera central y barras de colgar' },
+  armario: { src: '/img/armario-empotrado.webp', title: 'Armario empotrado clásico', alt: 'Armario empotrado de siete puertas lacadas en blanco con molduras clásicas' },
+  seguridad: { src: '/img/puerta-seguridad.webp', title: 'Puerta de seguridad acabado nogal', alt: 'Puerta de seguridad con acabado madera, tirador largo de acero y bisagras reforzadas' },
+  castellana: { src: '/img/puerta-castellana.webp', title: 'Puerta castellana de pino y sapelli', alt: 'Puerta castellana de pino con cuarterones de sapelli, recién salida del taller' },
+  entradaSapelli: { src: '/img/puerta-entrada-sapelli.webp', title: 'Puerta de entrada en sapelli', alt: 'Puerta de entrada en sapelli con cuarterones, pomo central y cerradura de seguridad dorada' },
 } satisfies Record<string, Photo>
 
 // ---------- Fondo de la portada (paisaje con mariposas) ----------
@@ -31,43 +31,31 @@ export const ADDRESS = {
 }
 export const MAPS_QUERY = 'Calle Jorge Manrique, Polígono El Laurel, 45960 Chozas de Canales, Toledo'
 
-// ---------- Servicios (tarjetas) ----------
-// `photos`: con el cursor encima van pasando en orden aleatorio.
-// `quoteType`: opción que se marca en el formulario al pulsar "Pedir presupuesto".
+// ---------- Servicios, con sus trabajos ----------
+// Para añadir un trabajo: foto en /public/img, entrada en PHOTOS y nombre en `photos`.
 export const SERVICES = [
   {
     key: 'puertas',
     title: 'Puertas personalizadas',
-    tags: ['Diseño a medida', 'Madera noble', 'Seguridad', 'Acorazadas'],
-    body: 'Puertas de entrada diseñadas contigo: cuarterones, maderas, barnices y herrajes a elegir. Fabricadas a mano, blindadas o acorazadas, y ajustadas al milímetro.',
+    body: 'La puerta de tu casa, diseñada contigo. Tú eliges el dibujo, la madera, el barniz y los herrajes, y nosotros la hacemos a mano.',
     photos: [PHOTOS.entradaSapelli, PHOTOS.castellana],
     quoteType: 'Puerta de entrada / seguridad',
   },
   {
     key: 'armarios',
     title: 'Armarios y vestidores',
-    tags: ['Empotrados', 'Vestidores', 'Luz LED', 'Interiores'],
-    body: 'Armarios empotrados y vestidores pensados para tu espacio: interiores a medida, iluminación integrada y frentes que se funden con la casa.',
+    body: 'Medimos el hueco y lo aprovechamos entero, sea un armario empotrado o un vestidor con cajones y luz integrada.',
     photos: [PHOTOS.vestidor, PHOTOS.armario],
     quoteType: 'Armario o vestidor',
   },
   {
     key: 'hogar',
     title: 'Puertas para el hogar',
-    tags: ['Interior', 'Lacadas', 'Fresados', 'Herrajes'],
-    body: 'Puertas de interior que visten la casa: lacadas en blanco, en madera o con fresados de diseño, con herrajes a juego y un montaje limpio y preciso.',
+    body: 'Puertas de interior lacadas o en madera, y puertas de seguridad para la entrada. Con sus herrajes y montadas por nosotros.',
     photos: [PHOTOS.puertasLacadas, PHOTOS.seguridad],
     quoteType: 'Puertas de interior',
   },
-] as const
-
-// ---------- Trabajos (galería) ----------
-export const WORKS: { title: string; place: string; photos: Photo[]; size: 'tall' | 'wide' | 'normal' }[] = [
-  { title: 'Vestidor en U con luz integrada', place: 'Vestidores', photos: [PHOTOS.vestidor], size: 'tall' },
-  { title: 'Armario empotrado clásico', place: 'Armarios', photos: [PHOTOS.armario], size: 'wide' },
-  { title: 'Puerta de seguridad acabado nogal', place: 'Entrada', photos: [PHOTOS.seguridad], size: 'normal' },
-  { title: 'Puertas lacadas con fresado', place: 'Puertas de interior', photos: [PHOTOS.puertasLacadas], size: 'normal' },
-]
+] as const satisfies readonly { key: string; title: string; body: string; photos: readonly Photo[]; quoteType: string }[]
 
 // ---------- Formulario de presupuesto ----------
 export const QUOTE_TYPES = [
@@ -78,7 +66,9 @@ export const QUOTE_TYPES = [
   'Otro',
 ]
 
-/** Marca una opción en el formulario y baja hasta él. */
-export function pedirPresupuesto(tipo?: string) {
-  if (tipo) window.dispatchEvent(new CustomEvent('ecopuerta:tipo', { detail: tipo }))
+export type Peticion = { tipo: string; mensaje?: string }
+
+/** Marca una opción en el formulario y, si hace falta, escribe el mensaje. */
+export function pedirPresupuesto(p: Peticion) {
+  window.dispatchEvent(new CustomEvent<Peticion>('ecopuerta:peticion', { detail: p }))
 }

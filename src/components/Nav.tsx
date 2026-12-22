@@ -1,128 +1,96 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LogoMark } from './Logo'
 
 export const NAV_LINKS = [
-  { label: 'Servicios', id: 'servicios' },
   { label: 'Trabajos', id: 'trabajos' },
-  { label: 'Taller', id: 'taller' },
-  { label: 'Materiales', id: 'materiales' },
+  { label: 'Dibuja tu puerta', id: 'tu-puerta' },
+  { label: 'El taller', id: 'taller' },
+  { label: 'Dónde estamos', id: 'donde' },
 ]
 
 export default function Nav() {
-  const [active, setActive] = useState('inicio')
   const [open, setOpen] = useState(false)
+  const [claro, setClaro] = useState(false)
+  const boton = useRef<HTMLButtonElement>(null)
 
-  // Resalta la sección visible
+  // Transparente sobre la portada; pared clara en el resto
   useEffect(() => {
-    const ids = ['inicio', ...NAV_LINKS.map((l) => l.id), 'presupuesto']
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    ids.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) io.observe(el)
-    })
-    return () => io.disconnect()
+    const on = () => {
+      const t = document.getElementById('trabajos')
+      setClaro(!!t && t.getBoundingClientRect().top < 70)
+    }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', on)
+    return () => {
+      window.removeEventListener('scroll', on)
+      window.removeEventListener('resize', on)
+    }
   }, [])
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+    if (!open) return
+    const on = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      boton.current?.focus()
+    }
+    window.addEventListener('keydown', on)
+    return () => window.removeEventListener('keydown', on)
+  }, [open])
 
+  const solido = claro || open
   return (
-    <nav className="fixed top-4 left-0 right-0 z-50 flex items-center justify-between px-5 md:px-8 lg:px-16">
-      <a
-        href="#inicio"
-        aria-label="Ecopuerta Factory — inicio"
-        className="bg-night/75 backdrop-blur-md ring-1 ring-inset ring-white/10 text-white flex h-12 w-12 items-center justify-center rounded-full"
-      >
-        <LogoMark className="h-7 w-7 text-white" />
-      </a>
-
-      <div className="bg-night/75 backdrop-blur-md ring-1 ring-inset ring-white/10 text-white hidden md:flex items-center rounded-full px-1.5 py-1.5">
-        {NAV_LINKS.map((l) => (
-          <a
-            key={l.id}
-            href={`#${l.id}`}
-            className={`relative px-3.5 py-2 text-sm font-medium font-body transition-colors ${
-              active === l.id ? 'text-white' : 'text-white/70 hover:text-white'
-            }`}
-          >
-            {active === l.id && (
-              <motion.span
-                layoutId="nav-pill"
-                className="absolute inset-0 rounded-full bg-white/10"
-                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              />
-            )}
-            <span className="relative">{l.label}</span>
-          </a>
-        ))}
-        <a
-          href="#presupuesto"
-          className="ml-1 inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-black font-body hover:bg-eco-light transition-colors"
-        >
-          Pedir presupuesto
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-200 ${solido ? 'bg-cal text-tinta shadow-[0_1px_0_rgba(22,36,27,.14)]' : 'oscuro text-white'}`}
+    >
+      <nav aria-label="Principal" className="mx-auto flex h-16 max-w-page items-center justify-between gap-2 px-4 sm:px-8 lg:px-12">
+        <a href="#inicio" className="flex min-h-[44px] items-center gap-1.5 min-[380px]:gap-2" aria-label="Ecopuerta Factory, inicio">
+          <LogoMark className="h-8 w-8 min-[380px]:h-9 min-[380px]:w-9" />
+          <span className="titulo text-[1.2rem] min-[350px]:text-[1.35rem] min-[380px]:text-[1.55rem]">
+            Ecopuerta<span className="max-sm:hidden"> Factory</span>
+          </span>
         </a>
-      </div>
-
-      {/* Móvil */}
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-        className="bg-night/75 backdrop-blur-md ring-1 ring-inset ring-white/10 text-white md:hidden flex h-12 w-12 items-center justify-center rounded-full"
-      >
-        <span className="relative block h-3 w-5">
-          <span
-            className={`absolute left-0 h-[1.5px] w-5 bg-white transition-transform duration-300 ${
-              open ? 'top-1.5 rotate-45' : 'top-0'
-            }`}
-          />
-          <span
-            className={`absolute left-0 h-[1.5px] w-5 bg-white transition-transform duration-300 ${
-              open ? 'top-1.5 -rotate-45' : 'top-3'
-            }`}
-          />
-        </span>
-      </button>
-      <div className="hidden md:block h-12 w-12" />
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: 'top right' }}
-            className="bg-night/95 backdrop-blur-md ring-1 ring-inset ring-white/10 text-white md:hidden absolute top-16 left-5 right-5 rounded-[1.25rem] p-3 flex flex-col"
-          >
-            {NAV_LINKS.map((l) => (
-              <a
-                key={l.id}
-                href={`#${l.id}`}
-                onClick={() => setOpen(false)}
-                className="px-4 py-3 font-heading text-3xl text-white"
-              >
+        <ul className="hidden items-center gap-7 lg:flex">
+          {NAV_LINKS.map((l) => (
+            <li key={l.id}>
+              <a href={`#${l.id}`} className="flex min-h-[44px] items-center decoration-2 underline-offset-8 hover:underline">
                 {l.label}
               </a>
-            ))}
-            <a
-              href="#presupuesto"
-              onClick={() => setOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-medium text-black font-body"
-            >
-              Pedir presupuesto
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-center gap-1">
+          <a
+            href="#presupuesto"
+            onClick={() => setOpen(false)}
+            className={`inline-flex min-h-[44px] items-center rounded-[4px] px-2.5 text-[16px] font-semibold transition-colors min-[380px]:px-4 min-[380px]:text-[17px] ${
+              solido ? 'bg-hoja text-white hover:bg-pared' : 'bg-white text-tinta hover:bg-pino'
+            }`}
+          >
+            Presupuesto
+          </a>
+          <button
+            ref={boton}
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls="menu"
+            className="-mr-2 shrink-0 inline-flex min-h-[44px] items-center px-2 text-[16px] min-[380px]:text-[17px] font-semibold lg:hidden"
+          >
+            {open ? 'Cerrar' : 'Menú'}
+          </button>
+        </div>
+      </nav>
+      <ul id="menu" hidden={!open} className="border-t border-tinta/15 px-5 pb-5 pt-2 sm:px-8 lg:hidden">
+        {NAV_LINKS.map((l) => (
+          <li key={l.id}>
+            <a href={`#${l.id}`} onClick={() => setOpen(false)} className="titulo flex min-h-[58px] items-center text-[2rem]">
+              {l.label}
             </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+          </li>
+        ))}
+      </ul>
+    </header>
   )
 }
