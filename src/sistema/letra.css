@@ -1,0 +1,20 @@
+/* Una sola familia, Commissioner. En los titulares se abre el remate (eje FLAR), como letra
+   tallada con gubia; en el texto va recta. Reglas de uso en docs/sistema.md. */
+@import '@fontsource-variable/commissioner/flar.css';
+@font-face{font-family:"Ecopuerta Cifras";font-weight:100 900;font-display:swap;src:url(./cifras.woff2) format("woff2-variations");unicode-range:U+30-39}
+@font-face{font-family:"Commissioner sustituta";src:local("Arial"),local("Liberation Sans");size-adjust:99.6%;ascent-override:102%;descent-override:21%;line-gap-override:0%}
+
+.s-portada,.s-titulo,.s-pieza{font-family:var(--s-familia-texto);margin:0;text-wrap:balance;font-kerning:normal;text-transform:none;font-stretch:normal}
+.s-portada{font-size:var(--s-t-portada);line-height:.94;letter-spacing:-.04em;font-weight:620;font-variation-settings:"FLAR" 100;margin-left:-.025em}
+.s-titulo{font-size:var(--s-t-titulo);line-height:1;letter-spacing:-.032em;font-weight:620;font-variation-settings:"FLAR" 100;margin-left:-.025em}
+.s-pieza{font-size:var(--s-t-pieza);line-height:1.12;letter-spacing:-.018em;font-weight:620;font-variation-settings:"FLAR" 70}
+.s-entradilla,.s-texto,.s-menor{font-family:var(--s-familia-texto);margin:0;text-wrap:pretty}
+.s-entradilla{font-size:var(--s-t-entradilla);line-height:1.42;letter-spacing:-.006em;font-weight:420;max-width:36ch}
+.s-texto{font-size:var(--s-t-texto);line-height:1.52;font-weight:420;max-width:60ch}
+.s-menor{font-size:var(--s-t-menor);line-height:1.42;letter-spacing:.004em;font-weight:440;max-width:60ch}
+.s-suave{color:var(--s-suave)}
+/* Medidas en mm: cifras de ancho fijo para que no bailen al cambiar */
+.s-mm{font-family:var(--s-familia);white-space:nowrap}
+.s-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* El texto claro sobre oscuro engorda: se le quita un punto de grosor */
+:is([data-tono=noche],[data-tono=sala],[data-tono=escena]) :is(.s-entradilla,.s-texto){font-weight:400}

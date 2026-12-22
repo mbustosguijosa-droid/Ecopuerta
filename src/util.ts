@@ -9,3 +9,5 @@ export const irA = (id: string) => {
   e?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' })
   e?.focus({ preventScroll: true })
 }
+/** `inert` para React 18, que aún no lo conoce */
+export const inerte = (si: boolean) => (si ? { inert: '' } : {}) as object

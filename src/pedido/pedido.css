@@ -1,0 +1,93 @@
+/* Configurador. Todo sale de las variables del sistema. */
+.p{--p-panel:clamp(420px,36vw,560px);position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) var(--p-panel);pointer-events:none;font-family:var(--s-familia-texto)}
+.p>*{pointer-events:auto}
+/* El relleno dice qué hueco queda para la puerta */
+.p-escena{position:relative;padding:32px 40px 104px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.p-escena:active{cursor:grabbing}
+
+.p-barra{position:absolute;display:flex;gap:2px;padding:4px;border-radius:14px;box-shadow:var(--s-sombra-hoja);cursor:default}
+.p-barra button{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;gap:9px;min-width:44px;min-height:46px;padding:0 14px 0 11px;border:0;border-radius:var(--s-r-hoja);background:none;color:inherit;font:560 var(--s-t-menor)/1 var(--s-familia-texto);cursor:pointer;touch-action:manipulation;transition:background-color var(--s-gesto),color var(--s-gesto),transform var(--s-gesto) var(--s-encaje)}
+.p-barra button:active{transform:scale(.95)}
+.p-barra button:focus-visible{outline:3px solid var(--s-foco);outline-offset:2px}
+.p-barra [aria-pressed=true]{background:var(--s-elegido);color:var(--s-accion-texto)}
+.p-barra :is([aria-disabled],:disabled){opacity:.5;cursor:default}
+@media(hover:hover){.p-barra button:hover:not([aria-pressed=true],[aria-disabled],:disabled){background:var(--s-segunda)}}
+.p-cerrar{left:24px;top:24px}.p-cerrar button{padding:0;width:46px}
+.p-vistas{right:50%;bottom:24px;margin-right:6px}
+.p-juego{left:50%;bottom:24px;margin-left:6px}
+
+.p-panel{display:flex;flex-direction:column;min-height:0;min-width:0;box-shadow:var(--s-sombra-panel);transform-origin:0 50%;animation:p-gira var(--s-hoja) var(--s-abrir) backwards}
+/* Todo gira sobre su canto izquierdo, como una hoja */
+@keyframes p-gira{from{transform:perspective(1400px) rotateY(34deg);opacity:0}}
+.p-panel .s-pasos{flex:none;padding:14px 16px 10px;border-bottom:1px solid var(--s-linea)}
+.p-panel .s-pasos button{flex-direction:column;gap:7px;padding-inline:2px}
+.p-cuerpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:28px 32px 32px;scrollbar-width:thin;scrollbar-color:var(--s-borde) transparent}
+.p-paso{display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+.p-paso h2{outline:0}
+.p-paso .s-enlace{font-size:inherit}
+.p-porque{margin-top:12px}
+/* Cinco diseños en una fila: se comparan de un vistazo */
+@media(min-width:900px){.p .s-con-imagen{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.p-mano{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:12px 20px;align-items:center}
+.p-mano .s-grupo{grid-column:1/-1}
+.p-planta{order:2}.p-planta svg{display:block;width:100%;height:auto}.p-planta rect[fill="#fff"]{fill:var(--s-luz);stroke:none}.p-planta circle{r:34px}
+
+.p-nota{flex:none}
+.p-nota p{display:flex;gap:10px;margin:0;padding:12px 32px;background:var(--s-bruma);color:var(--s-noche);font-size:var(--s-t-menor);font-weight:560;line-height:1.4;transform-origin:0 50%;animation:p-gira var(--s-hoja) var(--s-abrir)}
+.p-pie{flex:none;display:grid;gap:10px;padding:14px 32px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--s-linea)}
+.p-mandos{display:flex;gap:12px}
+.p-sigue{flex:1}
+.p-provisional{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--s-suave);max-width:none}
+
+.p-extras{margin-top:-6px}.p-todo{flex:1 0 100%}
+.p-forma{display:grid;gap:20px}
+.p-web{position:absolute;left:-9999px}
+.p-casilla label{position:relative;display:flex;gap:14px;align-items:flex-start;min-height:44px;cursor:pointer;font-size:var(--s-t-texto);line-height:1.45}
+.p-casilla input{position:absolute;opacity:0;left:0;top:0;width:28px;height:28px;margin:0;cursor:pointer}
+.p-casilla-caja{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--s-r-pieza);background:var(--s-campo);box-shadow:inset 0 0 0 1.5px var(--s-borde);color:transparent;transition:background-color var(--s-gesto)}
+.p-casilla :checked~.p-casilla-caja{background:var(--s-elegido);color:var(--s-accion-texto);box-shadow:none}
+.p-casilla :focus-visible~.p-casilla-caja{outline:3px solid var(--s-foco);outline-offset:3px}
+.p-casilla [aria-invalid]~.p-casilla-caja{box-shadow:inset 0 0 0 2px var(--s-error)}
+.p-privado{font-size:var(--s-t-menor);line-height:1.45;color:var(--s-suave)}
+.p-privado summary{display:flex;align-items:center;min-height:44px;width:fit-content;color:var(--s-texto);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;border-radius:var(--s-r-pieza)}
+.p-privado summary:focus-visible{outline:3px solid var(--s-foco);outline-offset:3px}
+.p-privado p{margin:0 0 8px}
+.p-tus{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;font-weight:620;max-width:none}
+.p-largo{white-space:pre-wrap;overflow-wrap:anywhere}
+.p .s-resumen dd{overflow-wrap:anywhere}
+.p-ref{display:grid;gap:4px;margin:0}.p-ref strong{font-family:var(--s-familia);margin-left:0}
+
+/* Móvil: hoja de abajo. La puerta es alta y estrecha, así que los botones van a sus lados */
+@media(max-width:899px){
+  .p{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 58dvh}
+  .p:has([data-forma]){grid-template-rows:minmax(0,1fr) 70dvh}
+  .p-escena{padding:14px 72px 18px}
+  .p-barra{flex-direction:column}
+  .p-barra button{flex-direction:column;gap:3px;width:48px;min-height:46px;padding:0}
+  .p-barra span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .p-cerrar{left:12px;top:12px}
+  .p-vistas{right:12px;top:12px;bottom:auto;margin:0}
+  .p-juego{left:12px;top:78px;bottom:auto;margin:0}
+  .p-panel{border-radius:var(--s-r-panel) var(--s-r-panel) 0 0}
+  .p-panel .s-pasos{padding:6px 8px 4px}
+  .p-panel .s-pasos button{gap:5px;padding-block:5px}
+  .p-cuerpo{padding:20px 20px 24px}
+  .p-paso{gap:20px}
+  .p-nota p{padding:10px 20px}
+  .p-pie{padding:10px 20px max(10px,env(safe-area-inset-bottom));gap:8px}
+  .p-mandos .s-boton{font-size:1rem}
+  .p-mandos .s-boton-hoja{min-height:50px;padding-left:18px}
+  .p .s-con-imagen .s-opcion{flex-basis:76px}
+  .p .s-muestras{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+  .p-mano{grid-template-columns:minmax(0,1fr) 132px}
+}
+/* Móvil tumbado: otra vez de lado a lado, con el panel más estrecho */
+@media(max-width:899px) and (orientation:landscape){
+  .p,.p:has([data-forma]){grid-template-columns:minmax(0,1fr) 56vw;grid-template-rows:minmax(0,1fr)}
+  .p-panel{border-radius:0}
+  .p-juego{top:auto;bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.p-panel,.p-nota p{animation:none}.p-barra button,.p-casilla-caja{transition:none}}
+/* Sin esto, el interruptor recibe el foco fuera de la zona que se desplaza */
+.p .s-cerrojo{position:relative}

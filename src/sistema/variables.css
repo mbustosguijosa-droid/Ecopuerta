@@ -1,0 +1,74 @@
+/* Variables de Ecopuerta. Todo color, tamaño y movimiento de la web sale de aquí. */
+:root{
+  /* Un solo tono, el petróleo, en cinco profundidades; y la luz que sale por la puerta */
+  --s-noche:#072732;      /* tinta y sombra; nunca fondo de sección */
+  --s-hondo:#0f3c4b;      /* fachada, final de página */
+  --s-petroleo:#1b5668;   /* paredes de dentro, panel del configurador */
+  --s-medio:#316f82;      /* campos y piezas sobre petróleo */
+  --s-bruma:#d9e7ec;      /* campos y piezas sobre claro */
+  --s-yeso:#f1f7f9;       /* secciones de lectura */
+  --s-luz:#ffc19a;        /* luz de dentro: acción y elegido */
+  --s-luz-viva:#ffd3b6;
+
+  /* Letra: seis tamaños */
+  --s-familia:"Ecopuerta Cifras","Commissioner Variable","Commissioner sustituta",sans-serif;
+  --s-familia-texto:"Commissioner Variable","Commissioner sustituta",sans-serif;
+  --s-t-portada:clamp(3.25rem,1.35rem + 7.6vw,8.25rem);
+  --s-t-titulo:clamp(2.375rem,1.55rem + 3.4vw,4.75rem);
+  --s-t-pieza:clamp(1.5rem,1.33rem + .72vw,2rem);
+  --s-t-entradilla:clamp(1.1875rem,1.09rem + .42vw,1.4375rem);
+  --s-t-texto:1.0625rem;
+  --s-t-menor:.9375rem;
+
+  /* Espacio: pasos de 8. El aire entre secciones es uno solo */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:72px;
+  --s-aire:clamp(80px,11vw,176px);
+  --s-lado:clamp(20px,4.5vw,80px);
+  --s-medianil:clamp(12px,1.7vw,28px);
+  --s-ancho:1680px;
+  --s-cabecera:76px;
+
+  /* Cantos: una puerta tiene el canto matado, no redondo */
+  --s-r-pieza:6px;--s-r-hoja:10px;--s-r-panel:16px;
+
+  /* Sombras: caen a la derecha y abajo, como en la escena */
+  --s-sombra-hoja:6px 10px 24px rgb(4 26 34/.28);
+  --s-sombra-panel:18px 28px 70px rgb(4 26 34/.42);
+
+  /* Movimiento: tres duraciones y tres curvas (ver movimiento.ts) */
+  --s-gesto:180ms;        /* manilla, cerrojo, pulsación */
+  --s-hoja:520ms;         /* una hoja que gira */
+  --s-paso:1100ms;        /* cruzar, cambiar de lugar */
+  --s-abrir:cubic-bezier(.3,.04,.1,1);
+  --s-cerrar:cubic-bezier(.55,0,.25,1);
+  --s-encaje:cubic-bezier(.3,1.4,.5,1);
+}
+@media(max-width:767px){:root{--s-cabecera:64px}}
+
+/* Tonos: cada sección lleva uno y los componentes se adaptan solos */
+:root,[data-tono=noche],[data-tono=escena],[data-tono=sala]{
+  --s-fondo:var(--s-hondo);--s-texto:#fff;--s-suave:#b9d3dc;--s-linea:rgb(255 255 255/.2);--s-borde:#8fb3bf;
+  --s-campo:#1b5061;--s-campo-encima:#235c6e;
+  --s-accion:var(--s-luz);--s-accion-encima:var(--s-luz-viva);--s-accion-texto:var(--s-noche);--s-rendija:#fff5ec;
+  --s-segunda:#1f5567;--s-segunda-encima:#296377;--s-segunda-rendija:var(--s-luz);
+  --s-elegido:var(--s-luz);--s-foco:var(--s-luz);--s-error:#ffbdb3;
+}
+/* Sobre la escena 3D la pared cambia: el segundo botón es más claro que todas ellas */
+[data-tono=escena]{--s-suave:#dfecf1;--s-segunda:#366e82;--s-segunda-encima:#326779}
+[data-tono=sala]{--s-fondo:var(--s-petroleo);--s-suave:#cbdfe6;--s-borde:#a5c4ce;--s-campo:#124353;--s-campo-encima:#0f3c4b;--s-segunda:#123f4e;--s-segunda-encima:#0f3846}
+[data-tono=claro]{
+  --s-fondo:var(--s-yeso);--s-texto:var(--s-noche);--s-suave:#395b68;--s-linea:rgb(7 39 50/.16);--s-borde:#5f818e;
+  --s-campo:#fff;--s-campo-encima:#fff;
+  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-petroleo);--s-accion-texto:#fff;--s-rendija:var(--s-luz);
+  --s-segunda:var(--s-bruma);--s-segunda-encima:#cbdde4;--s-segunda-rendija:var(--s-luz);
+  --s-elegido:var(--s-petroleo);--s-foco:var(--s-petroleo);--s-error:#9e231e;
+}
+[data-tono=luz]{
+  --s-fondo:#ffcdae;--s-texto:var(--s-noche);--s-suave:#4c3a38;--s-linea:rgb(7 39 50/.2);--s-borde:#7a5a4c;
+  --s-campo:#ffe6d6;--s-campo-encima:#ffeee3;
+  --s-accion:var(--s-hondo);--s-accion-encima:var(--s-petroleo);--s-accion-texto:#fff;--s-rendija:#fff5ec;
+  --s-segunda:#ffdfca;--s-segunda-encima:#ffe9da;--s-segunda-rendija:#fff;
+  --s-elegido:var(--s-hondo);--s-foco:var(--s-hondo);--s-error:#8d1a17;
+}
+[data-tono]{color:var(--s-texto)}
+[data-tono=noche],[data-tono=sala],[data-tono=claro],[data-tono=luz]{background-color:var(--s-fondo)}
