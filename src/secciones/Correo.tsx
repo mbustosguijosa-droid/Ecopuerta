@@ -7,11 +7,10 @@ import cartel from '../fotos/cartel.webp'
 import cartel1 from '../fotos/cartel-1x.webp'
 import cartelMovil from '../fotos/cartel-movil.webp'
 import { LogoMark } from '../Logo'
-import { Boton, Enlace, cuida } from '../sistema'
+import { Boton, BotonCopiar, Enlace, cuida } from '../sistema'
 import { quieto } from '../util'
 
 export default function Correo({ configurar }: { configurar: () => void }) {
-  const [copiado, setCopiado] = useState(false)
   const fondo = useRef<HTMLDivElement>(null)
   const [vista, setVista] = useState(quieto)
   // La última puerta se abre una vez, al llegar: es la misma fachada de la portada, en el mismo sitio
@@ -24,15 +23,6 @@ export default function Correo({ configurar }: { configurar: () => void }) {
     io.observe(fondo.current!)
     return () => io.disconnect()
   }, [])
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(CORREO)
-      setCopiado(true)
-      setTimeout(() => setCopiado(false), 2200)
-    } catch {
-      getSelection()?.selectAllChildren(document.getElementById('dir')!)
-    }
-  }
   return (
     <section id="correo" className="correo" data-tono="noche" tabIndex={-1} aria-labelledby="cor-t">
       <div ref={fondo} className="correo-fondo" aria-hidden="true" data-abierta={vista || undefined}>
@@ -44,7 +34,7 @@ export default function Correo({ configurar }: { configurar: () => void }) {
       <a id="dir" className="correo-dir" href={carta('Hola, Ecopuerta')}>{CORREO}</a>
       <div className="s-botones">
         <Boton icono="correo" href={carta('Hola, Ecopuerta')}>Escribir un correo</Boton>
-        <Boton segundo icono={copiado ? 'visto' : 'copiar'} onClick={copiar}><span aria-live="polite">{copiado ? 'Dirección copiada' : 'Copiar la dirección'}</span></Boton>
+        <BotonCopiar copia={CORREO} nombre="Copiar la dirección" hecho="Dirección copiada" alFallar={() => getSelection()?.selectAllChildren(document.getElementById('dir')!)} />
       </div>
       <Enlace icono="puerta" onClick={configurar}>O diseña tu puerta y envíanosla</Enlace>
       <footer className="s-menor">

@@ -1,14 +1,20 @@
 /* Base común. Nada fuera de las clases s- */
 [class^=s-],[class^=s-] *,[class*=" s-"],[class*=" s-"] *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 .s-icono{flex:none;display:block}
-/* Iconos que cambian: uno se va y el otro llega, en el mismo sitio. El visto se dibuja y el botón da un latido */
-.s-vivo{flex:none;display:grid}.s-vivo>*{grid-area:1/1}
-.s-llega{animation:s-llega .24s .04s var(--s-abrir) backwards}.s-sale{animation:s-sale .16s var(--s-cerrar) forwards}
-@keyframes s-llega{from{opacity:0;transform:scale(.6);filter:blur(3px)}}
-@keyframes s-sale{to{opacity:0;transform:scale(.6);filter:blur(3px)}}
+/* Iconos que cambian: uno se va y el otro llega, en el mismo sitio. Con transiciones, para que un cambio a medias siga desde donde está.
+   El visto se dibuja y el botón da un latido */
+.s-vivo{flex:none;display:grid}
+.s-vivo>*{grid-area:1/1;opacity:0;transform:scale(.6);filter:blur(3px);transition:opacity .14s,transform .14s var(--s-cerrar),filter .14s}
+.s-vivo>[data-ahora]{opacity:1;transform:none;filter:blur(0);transition:opacity .2s .04s,transform .24s .04s var(--s-abrir),filter .2s .04s}
 .s-trazo{stroke-dasharray:1;stroke-dashoffset:0}
-.s-llega .s-trazo{animation:s-dibuja .36s .1s var(--s-abrir) backwards}
+.s-vivo .s-trazo{stroke-dashoffset:1.02;transition:stroke-dashoffset 0s .14s}
+.s-vivo>[data-ahora] .s-trazo{stroke-dashoffset:0;transition:stroke-dashoffset .36s .1s var(--s-abrir)}
+@starting-style{.s-vivo[data-cambia]>[data-ahora]{opacity:0;transform:scale(.6);filter:blur(3px)}.s-vivo[data-cambia]>[data-ahora] .s-trazo{stroke-dashoffset:1.02}}
 @keyframes s-dibuja{from{stroke-dashoffset:1.02}}
+/* Dos rótulos en el mismo sitio */
+.s-rotulo{display:grid}
+.s-rotulo>*{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .1s,visibility 0s .1s}
+.s-rotulo>[data-ahora]{opacity:1;visibility:visible;transition:opacity .16s .08s,visibility 0s .08s}
 .s-boton:has([data-cambia=visto]) .s-boton-hoja{animation:s-latido .42s var(--s-abrir)}
 @keyframes s-latido{38%{scale:1.035}}
 .s-quieta{overflow:hidden}

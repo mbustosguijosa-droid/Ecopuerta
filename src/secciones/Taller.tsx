@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { quieto } from '../util'
-import { Boton, cuida } from '../sistema'
+import { Boton, Rotulo, cuida } from '../sistema'
 import { Vano } from './Vano'
 import hoja from '../salas/hoja.webp'
 import banco from '../fotos/taller-banco.mp4'
@@ -71,7 +71,7 @@ export default function Taller() {
             <div className="vanos-pie">
               <h3 className="s-pieza">{v.n}</h3>
               <p className="s-menor s-suave">{v.t}</p>
-              {k === 0 && <Boton segundo corto icono={marcha ? 'pausa' : 'ir'} onClick={() => setMarcha(!marcha)}>{marcha ? 'Parar los vídeos' : 'Poner los vídeos'}</Boton>}
+              {k === 0 && <Boton segundo corto icono={marcha ? 'pausa' : 'poner'} onClick={() => setMarcha(!marcha)}><Rotulo textos={['Parar los vídeos', 'Poner los vídeos']} n={+!marcha} /></Boton>}
             </div>
           </li>
         ))}

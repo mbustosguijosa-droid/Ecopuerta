@@ -55,13 +55,13 @@ Mandan sobre todo lo demás la regla 17 (lo que se usa mucho se anima poco) y la
 
 ## Ya puestos en Ecopuerta
 
-`IconoVivo` (`src/sistema/Iconos.tsx`) funde un icono en otro y dibuja el visto. `Boton` ya lo usa: basta con cambiarle `icono`.
+`IconoVivo` (`src/sistema/Iconos.tsx`) funde un icono en otro y dibuja el visto. `Boton` ya lo usa: basta con cambiarle `icono`. `BotonCopiar` copia y confirma en el propio botón, y `Rotulo` cambia un texto sin que el botón cambie de ancho.
 
 | # | Dónde |
 |---|---|
 | 4 y 9 | Galería 3D: la puerta de delante se balancea al arrastrar y las demás se quedan atrás |
 | 8 y 11 | Copiar la dirección y el enlace, casilla de aceptar, puerta enviada |
-| 12 | De «Lo que sale del taller» a su cerco viaja la misma foto (`origen` en `Foto.tsx`) |
+| 12 | De «Lo que sale del taller» a su cerco viaja la misma foto, y vuelve al cerrar (`origen` en `Foto.tsx`) |
 | 13 | Todos los botones con un icono que cambia |
 | 14 | Extremos de la galería y cuadro de la foto, que sigue al dedo y vuelve |
 | 15 | Nombre de cada puerta en la galería y en su foto |

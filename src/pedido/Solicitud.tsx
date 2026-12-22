@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Aviso, Boton, Campo, Enlace, Icono, Resumen } from '../sistema'
+import { Aviso, Boton, BotonCopiar, Campo, Enlace, Icono, Resumen } from '../sistema'
 import { CORREO, carta } from '../datos'
 import { TOPE, limpiar, validarContacto, type CampoContacto, type Contacto } from './contacto.ts'
 import { enlace } from './diseno.ts'
@@ -38,22 +38,18 @@ function VerFicha({ d, imagen, contacto = null, hecho = null }: { d: Diseno; ima
 }
 
 function Compartir({ d }: { d: Diseno }) {
-  const [hecho, setHecho] = useState<'si' | 'no' | null>(null)
+  const [mal, setMal] = useState(false)
   const url = enlace(d, location.href)
-  useEffect(() => setHecho(null), [d])
   return (
     <>
-      <Boton segundo corto icono={hecho === 'si' ? 'visto' : 'copiar'} onClick={() => (navigator.clipboard?.writeText(url) ?? Promise.reject()).then(() => setHecho('si'), () => setHecho('no'))}>
-        {hecho === 'si' ? 'Enlace copiado' : 'Copiar el enlace'}
-      </Boton>
-      <span className="s-oculto" role="status">{hecho === 'si' && 'Enlace copiado. Quien lo abra verá esta puerta.'}</span>
-      {hecho === 'no' && <div className="p-todo"><Campo nombre="Copia este enlace" readOnly value={url} onFocus={(e) => e.currentTarget.select()} /></div>}
+      <BotonCopiar corto copia={url} nombre="Copiar el enlace" hecho="Enlace copiado" aviso="Enlace copiado. Quien lo abra verá esta puerta." alFallar={() => setMal(true)} />
+      {mal && <div className="p-todo"><Campo nombre="Copia este enlace" readOnly value={url} onFocus={(e) => e.currentTarget.select()} /></div>}
     </>
   )
 }
 
 const PASO: Record<string, number> = { Diseño: 1, 'Ancho de la hoja': 0, 'Alto de la hoja': 0, Dibujo: 1, Bisagras: 3, 'Para abrir': 3, 'Color del herraje': 3, Mirilla: 3 }
-const filasDe = (d: Diseno) => renglones(d).map(([n, v]) => ({ n, v, paso: n.startsWith('Acabado') ? 2 : PASO[n] }))
+const filasDe = (d: Diseno) => renglones(d).map(([n, v]) => ({ n, v: v.replace(/ mm$/, '\u00a0mm'), paso: n.startsWith('Acabado') ? 2 : PASO[n] }))
 export type Fase = 'resumen' | 'datos' | 'revision' | 'enviado'
 type Props = { d: Diseno; imagen: string | null; fase: Fase; pasa: (f: Fase) => void; ir: (paso: number) => void; cerrar: () => void; /** Donde va el botón principal */ pie: HTMLElement | null; /** Avisa de que se está mandando */ ocupa: (si: boolean) => void }
 

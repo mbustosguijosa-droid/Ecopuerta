@@ -179,6 +179,12 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
               return
             }
             if (g.id !== e.pointerId) return
+            if (!(e.buttons & 1)) {
+              // Se soltó encima de otra cosa y aquí no llegó el aviso
+              if (g.movido) m.soltar(0)
+              gesto.current = null
+              return
+            }
             const dx = e.clientX - g.x
             if (!g.movido) {
               if (Math.abs(e.clientY - g.y) > 6) g.lejos = true

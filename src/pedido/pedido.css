@@ -2,7 +2,7 @@
 .p{--p-panel:clamp(420px,36vw,560px);position:fixed;inset:0;z-index:30;display:grid;grid-template-columns:minmax(0,1fr) var(--p-panel);pointer-events:none;font-family:var(--s-familia-texto)}
 .p>*{pointer-events:auto}
 /* El relleno dice qué hueco queda para la puerta */
-.p-escena{position:relative;padding:32px 40px 104px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.p-escena{position:relative;padding:32px 40px 104px;touch-action:pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
 .p-escena:active{cursor:grabbing}
 
 .p-barra{position:absolute;display:flex;gap:2px;padding:4px;border-radius:14px;box-shadow:var(--s-sombra-hoja);cursor:default}
@@ -99,6 +99,7 @@
   .p-juego{top:auto;bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){.p-panel,.p-nota p,.p-sello,.p-sello .s-trazo{animation:none}.p-barra button,.p-casilla-caja,.p-casilla-caja .s-trazo{transition:none}}
+@media(forced-colors:active){.p-casilla-caja{outline:1.5px solid}.p-casilla :checked~.p-casilla-caja{color:CanvasText}}
 /* Sin esto, el interruptor recibe el foco fuera de la zona que se desplaza */
 .p .s-cerrojo{position:relative}
 @media(min-width:900px) and (max-width:1279px){
@@ -109,4 +110,7 @@
   .p-juego span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
 @media(max-width:899px){.p .s-resumen>div{grid-template-columns:minmax(8.6em,.9fr) 1fr auto;column-gap:10px}}
-@media(max-width:379px){.p-mandos>.s-boton svg{display:none}.p-mandos>.s-boton .s-boton-hoja{padding-inline:14px}}
+/* Si un botón de al lado ocupa dos líneas, la hoja crece con su hueco: si no, asoma la rendija por arriba y por abajo */
+.p-mandos>.s-boton .s-boton-hoja{height:100%}
+@media(max-width:379px){.p .s-resumen>div{grid-template-columns:minmax(7.4em,.8fr) 1fr auto;column-gap:8px}.p-mandos>.s-boton svg{display:none}.p-mandos>.s-boton .s-boton-hoja{padding-inline:14px}}
+@media(max-width:339px){.p-panel .s-pasos{padding-inline:4px}.p-panel .s-pasos button{font-size:.8125rem}}

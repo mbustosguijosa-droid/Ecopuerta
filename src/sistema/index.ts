@@ -1,10 +1,10 @@
 import './sistema.css'
 
-export { Boton, BotonIcono, Enlace } from './Boton'
+export { Boton, BotonCopiar, BotonIcono, Enlace } from './Boton'
 export { Campo, Cerrojo, Medida, MuestrasAcabado, Opciones, type Opcion } from './Campos'
 export { Aviso, Dialogo, Etiqueta, Pasos, Resumen } from './Piezas'
 export { Cabecera, type Tono } from './Cabecera'
-export { Icono, type NombreIcono } from './Iconos'
+export { Icono, Rotulo, type NombreIcono } from './Iconos'
 export { cuida } from './letra'
 export * from './movimiento'
 export * from './escena'

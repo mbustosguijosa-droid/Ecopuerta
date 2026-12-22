@@ -28,10 +28,11 @@ export default function App() {
   /** A dónde se vuelve al cerrar: qué tenía el foco y por dónde iba la página */
   const antes = useRef<{ foco: HTMLElement | null; y: number }>({ foco: null, y: 0 })
   const antesFoto = useRef<HTMLElement | null>(null)
-  /** Dónde estaba la foto al pulsarla: desde ahí viaja a su cerco */
-  const [origen, setOrigen] = useState<DOMRect | null>(null)
+  /** El arco de donde sale la foto que se ha pulsado, para que viaje a su cerco y vuelva */
+  const [origen, setOrigen] = useState<{ clave: Clave; arco: Element } | null>(null)
   const abierto = useRef<Modelo | null>(null)
   const vuelve = useRef(false)
+  const saliendo = useRef(false)
   const entrar = useCallback(() => setDentro(true), [])
 
   useEffect(() => {
@@ -47,6 +48,8 @@ export default function App() {
       antes.current = { foco: a?.closest('dialog') ? antesFoto.current : a, y: scrollY }
     }
     abierto.current = m
+    // De la foto se pasa a la puerta: ya no vuelve a su arco
+    setOrigen(null)
     setVer(false)
     const lejos = scrollY > 40
     if (lejos) scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' })
@@ -59,6 +62,7 @@ export default function App() {
     }, lejos && !quieto ? 600 : 0)
   }, [mundo])
   const cierra = useCallback(() => {
+    saliendo.current = false
     const m = abierto.current
     if (!m) return
     abierto.current = null
@@ -89,10 +93,12 @@ export default function App() {
     abre(m)
   }, [mundo, abre])
   const cerrar = useCallback(() => {
-    if (!abierto.current) return
-    const suya = !!(history.state as { puerta?: Modelo } | null)?.puerta
-    cierra()
-    if (suya) history.back()
+    if (!abierto.current || saliendo.current) return
+    // «Atrás» cierra por su cuenta. Si se cerrara antes, con un enlace a una sección en la dirección la página saltaría a ella al final
+    if ((history.state as { puerta?: Modelo } | null)?.puerta) {
+      saliendo.current = true
+      history.back()
+    } else cierra()
   }, [cierra])
   useEffect(() => {
     const mueve = (e: PopStateEvent) => {
@@ -133,9 +139,9 @@ export default function App() {
     return () => clearTimeout(t)
   }, [mundo, dentro])
 
-  const verFoto = useCallback((c: Clave, desde?: Element | null) => {
+  const verFoto = useCallback((c: Clave, arco?: Element | null) => {
     antesFoto.current = document.activeElement as HTMLElement | null
-    setOrigen(desde?.getBoundingClientRect() ?? null)
+    setOrigen(arco ? { clave: c, arco } : null)
     setFoto(c)
     setVer(true)
   }, [])
@@ -155,7 +161,7 @@ export default function App() {
         </div>
       </main>
       {modelo && mundo && <Red key={vez} volver={cerrar}><Suspense><Configurador mundo={mundo} inicial={modelo} cerrar={cerrar} /></Suspense></Red>}
-      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} cambiar={(c) => { setOrigen(null); setFoto(c) }} origen={origen} />}
+      {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} cambiar={setFoto} origen={origen} />}
     </>
   )
 }

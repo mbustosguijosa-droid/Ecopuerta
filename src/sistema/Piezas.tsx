@@ -56,13 +56,15 @@ const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  * Diálogo que gira sobre su canto izquierdo, como una hoja. Se cierra con Escape, fuera o con el botón.
  * Con `sala` es una habitación a pantalla completa, sin cabecera ni pie: lo de dentro lo pone todo, también el botón de cerrar.
  */
-export function Dialogo({ abierto, cerrar, titulo, children, acciones, sala, clase = '' }: {
+export function Dialogo({ abierto, cerrar, titulo, children, acciones, sala, salida = 200, clase = '' }: {
   abierto: boolean
   cerrar: () => void
   titulo: string
   children: ReactNode
   acciones?: ReactNode
   sala?: boolean
+  /** Con `sala`: lo que tarda en cerrarse del todo, si algo tiene que terminar por encima */
+  salida?: number
   clase?: string
 }) {
   const d = useRef<HTMLDialogElement>(null)
@@ -80,12 +82,14 @@ export function Dialogo({ abierto, cerrar, titulo, children, acciones, sala, cla
     if (!e.open) return
     delete e.dataset.ver
     if (quieto()) return e.close()
-    const a = h.animate(sala ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: 'rotateY(-50deg)', opacity: 0 }], { duration: sala ? 200 : HOJA * 0.6, easing: CERRAR, fill: 'forwards' })
+    const a = h.animate(sala ? [{ opacity: getComputedStyle(h).opacity }, { opacity: 0, offset: 200 / salida }, { opacity: 0 }] : [{ transform: 'none', opacity: 1 }, { transform: 'rotateY(-50deg)', opacity: 0 }], { duration: sala ? salida : HOJA * 0.6, easing: sala ? 'linear' : CERRAR, fill: 'forwards' })
     a.onfinish = () => {
       e.close()
       a.cancel()
     }
     return () => a.cancel()
+    // `salida` se lee al cerrar
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto, sala])
   return (
     <dialog

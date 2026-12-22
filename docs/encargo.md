@@ -26,3 +26,5 @@ Web de una carpintería familiar (2007, más de 30 años de oficio) que hace pue
 - Configurador: `src/pedido/`, `supabase/pedidos.sql`, `api/`.
 - Contratos comunes: `src/pedido/tipos.ts` y `src/mundo/api.ts`. Si hace falta cambiarlos, se propone a coordinación.
 - Nadie hace commit, push ni publica, salvo coordinación.
+
+Portada: la puerta de seguridad en nogal con barra de acero, elegida por el usuario el 22-12-2026.

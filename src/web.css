@@ -13,7 +13,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .escena-fijo,.escena-fijo>canvas,.escena-cartel,.portada{position:absolute;inset:0;width:100%;height:100%}
 .escena-cartel{object-fit:cover}
 .escena canvas{opacity:0;transition:opacity .7s var(--s-abrir);touch-action:none}
-[data-dentro].escena canvas{touch-action:pan-y}
+[data-dentro].escena canvas{touch-action:pan-y pinch-zoom}
 .escena[data-estado=listo] canvas{opacity:1}
 .portada{pointer-events:none;transition:opacity .5s,visibility 0s .5s}
 .portada-marca{position:absolute;left:var(--s-lado);top:0;height:var(--s-cabecera);display:inline-flex;align-items:center;gap:10px;font:660 1.5rem/1 var(--s-familia-texto);font-variation-settings:"FLAR" 100;letter-spacing:-.032em}
@@ -58,7 +58,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .galeria-texto .s-texto{animation-delay:70ms}
 /* El nombre asoma por una rendija, como al abrir una hoja */
 .galeria-texto>.s-titulo,.foto-lado .s-titulo{animation:descubre var(--s-hoja) var(--s-abrir) backwards}
-@keyframes descubre{from{clip-path:inset(-.1em 100% -.25em -.1em);transform:translateX(-14px)}to{clip-path:inset(-.1em -.1em -.25em -.1em)}}
+@keyframes descubre{from{clip-path:inset(-.25em 100% -.35em -.1em);transform:translateX(-14px)}to{clip-path:inset(-.25em -.1em -.35em -.1em)}}
 @keyframes llega{from{opacity:0;transform:translateX(26px)}}
 .galeria-botones{position:absolute;left:var(--s-lado);top:calc(50% + 92px)}
 .galeria-pie{position:absolute;left:calc(var(--s-lado) - 10px);right:var(--s-lado);bottom:clamp(14px,3.2vh,32px);display:flex;align-items:center;gap:6px}
@@ -238,15 +238,24 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* La foto real: una sala con la foto en su cerco, de pie en el suelo y con una lámpara encima */
 .s-dialogo.foto{width:100vw;height:100dvh;margin:0;overflow:hidden}
+/* La sala ya tapa la página entera: con velo, al cerrar daba un salto de luz */
+.s-dialogo.foto::backdrop{background:none}
 .foto .s-dialogo-hoja{--suelo:clamp(56px,9dvh,104px);--cerco:clamp(20px,2.5vw,42px);height:100dvh;max-height:none;border-radius:0;box-shadow:none;isolation:isolate;overflow:hidden auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);background:linear-gradient(#05281e,#0b4032)}
 .foto .pared{position:absolute;inset:0 0 var(--suelo);background-image:url(./salas/noche.webp)}
 .foto .s-dialogo-hoja>.s-boton-icono{position:fixed;z-index:3;right:16px;top:16px;border-radius:var(--s-r-hoja);background:var(--s-segunda)}
-.foto-sitio{touch-action:pan-y;user-select:none;-webkit-user-select:none;display:grid;place-items:end center;padding:clamp(28px,5dvh,56px) clamp(16px,3vw,56px) calc(var(--suelo) - var(--cerco)*.55)}
+.foto-sitio{position:relative;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;display:grid;place-items:end center;padding:clamp(28px,5dvh,56px) clamp(16px,3vw,56px) calc(var(--suelo) - var(--cerco)*.55)}
+.foto-sitio[data-ampliada]{touch-action:auto}
 .foto-cerco{--alto:calc(100dvh - var(--suelo) - clamp(28px,5dvh,56px) - var(--cerco)*1.45);position:relative;margin:var(--cerco);width:min(100% - var(--cerco)*2,var(--alto)*var(--a));aspect-ratio:var(--a);perspective:1600px;transform-origin:50% -30%}
 /* El cerco: la moldura del modelo, repartida en nueve trozos para que valga con cualquier foto */
 .foto-cerco::after{content:"";position:absolute;inset:calc(var(--cerco)*-1.98);border:calc(var(--cerco)*2.1) solid transparent;border-image:url(./salas/marco.webp) 20.7%;pointer-events:none}
 .foto-cerco::before{content:"";position:absolute;z-index:-1;left:4%;right:-3%;top:100%;height:calc(var(--suelo)*.7);background:linear-gradient(rgb(255 227 176/.2),transparent);clip-path:polygon(0 0,96% 0,100% 100%,8% 100%)}
 .foto-img{position:relative;width:100%;height:100%;object-fit:cover}
+/* La foto que viaja va por encima de la sala; mientras, ni el arco ni el cerco la enseñan */
+.foto-vuelo{position:fixed;z-index:4;margin:0;pointer-events:none;transform-origin:50%;will-change:transform}
+.foto-antes{position:absolute;z-index:1;margin:0;pointer-events:none}.foto-vuelo::before,.foto-antes::before{display:none}
+.foto-cerco[data-vuela]>*,.foto-cerco[data-vuela]::after,.arco[data-vacio]>*{visibility:hidden}
+.foto-lado[data-espera]{animation:aparece .26s .12s backwards}.foto-lado[data-espera] .s-titulo{animation-delay:.16s}.foto-lado[data-golpe] .s-titulo{animation:none}
+@keyframes aparece{from{opacity:0}}
 .foto-tapa{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,#0f5342,#1a6450);box-shadow:inset 0 0 0 1px #2f7f68}
 .foto-tapa::before,.foto-tapa::after{content:"";position:absolute;inset:7% 12% 52%;border:3px solid;border-color:#0a3d30 #0d4a3a #2f7f68 #0a3d30;box-shadow:0 0 0 2px #1f6d58}
 .foto-tapa::after{inset:55% 12% 7%}

@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes, AnchorHTMLAttributes, ReactNode } from 'react'
-import { Icono, IconoVivo, type NombreIcono } from './Iconos'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type AnchorHTMLAttributes, type ReactNode } from 'react'
+import { Icono, IconoVivo, Rotulo, type NombreIcono } from './Iconos'
 
 type Comun = {
   children: ReactNode
@@ -37,6 +37,31 @@ export function Boton({ children, segundo, corto, icono, ancho, className = '', 
   )
   if (p.href !== undefined) return <a className={c} {...p}>{dentro}</a>
   return <button type="button" className={c} {...(p as ButtonHTMLAttributes<HTMLButtonElement>)}>{dentro}</button>
+}
+
+/** Copia un texto y lo confirma en el propio botón. Si se pulsa otra vez, la confirmación dura desde la última. */
+export function BotonCopiar({ copia, nombre, hecho, aviso = hecho, corto, alFallar }: { copia: string; nombre: string; hecho: string; /** Lo que oye quien no lo ve */ aviso?: string; corto?: boolean; alFallar: () => void }) {
+  const [listo, setListo] = useState(false)
+  const reloj = useRef(0)
+  useEffect(() => () => clearTimeout(reloj.current), [])
+  // Si cambia lo que se copia, lo copiado ya no vale
+  useEffect(() => setListo(false), [copia])
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(copia)
+    } catch {
+      return alFallar()
+    }
+    setListo(true)
+    clearTimeout(reloj.current)
+    reloj.current = window.setTimeout(() => setListo(false), 2400)
+  }
+  return (
+    <>
+      <Boton segundo corto={corto} icono={listo ? 'visto' : 'copiar'} onClick={copiar}><Rotulo textos={[nombre, hecho]} n={+listo} /></Boton>
+      <span className="s-oculto" role="status">{listo && aviso}</span>
+    </>
+  )
 }
 
 /** Enlace dentro o fuera de un texto. Con `onClick` y sin `href` es un botón con el mismo aspecto. */
