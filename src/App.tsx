@@ -11,7 +11,12 @@ export default function App() {
   // Enlaces directos (p. ej. /#presupuesto): al cargar, el navegador aún no encuentra la sección.
   useEffect(() => {
     const id = window.location.hash.slice(1)
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+    if (!id) return
+    const ir = () => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+    ir()
+    // La letra cambia las alturas al llegar: se recoloca si nadie ha movido la página
+    const y = window.scrollY
+    void document.fonts.ready.then(() => Math.abs(window.scrollY - y) < 4 && ir())
   }, [])
 
   return (
