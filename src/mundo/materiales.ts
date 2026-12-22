@@ -13,15 +13,15 @@ export type Madera = {
 export function madera(vetas: THREE.Texture, n: NombreAcabado): Madera {
   const u: Record<string, { value: THREE.Color | THREE.Vector3 | THREE.Texture | number }> = { uVeta: { value: vetas }, uPaso: { value: 1 } }
   for (const k of [0, 1]) Object.assign(u, { [`uA${k}`]: { value: new THREE.Color() }, [`uB${k}`]: { value: new THREE.Color() }, [`uV${k}`]: { value: new THREE.Vector3() }, [`uR${k}`]: { value: new THREE.Vector3() } })
-  const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.2 })
+  const mat = new THREE.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: 0.16, dithering: true })
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aAo;varying vec2 vVeta;varying float vAlto,vAo;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvVeta=uv*vec2(1.55,.42);vAlto=(modelMatrix*vec4(transformed,1.)).y;vAo=aAo;')
+      .replace('#include <common>', '#include <common>\nattribute float aAo,aPieza;varying vec2 vVeta;varying float vAlto,vAo,vPieza;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvVeta=uv*vec2(1.55,.42);vAlto=(modelMatrix*vec4(transformed,1.)).y;vAo=aAo;vPieza=aPieza;')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-varying vec2 vVeta;varying float vAlto,vAo;uniform sampler2D uVeta;uniform float uPaso;uniform vec3 uA0,uB0,uV0,uR0,uA1,uB1,uV1,uR1;`)
+varying vec2 vVeta;varying float vAlto,vAo,vPieza;uniform sampler2D uVeta;uniform float uPaso;uniform vec3 uA0,uB0,uV0,uR0,uA1,uB1,uV1,uR1;`)
       .replace('#include <color_fragment>', `vec3 ve=texture2D(uVeta,vVeta).rgb;
 float corte=mix(2.9,-.3,uPaso)+(ve.g-.5)*.14;
 float nuevo=smoothstep(corte-.03,corte+.03,vAlto);
@@ -31,19 +31,29 @@ float filo=nuevo*(1.-smoothstep(corte,corte+.3,vAlto))*step(.001,1.-uPaso);
 vec3 tono=mix(mix(uA0,uB0,k0),mix(uA1,uB1,k1),nuevo);
 // La madera barnizada es más honda; el lacado se queda como está
 tono=pow(tono,vec3(1.+.34*rr.z));
-diffuseColor.rgb*=tono*mix(vec3(.5,.42,.4),vec3(1.),vAo);`)
+// Cada tabla sale de un tronco distinto: un punto más clara, más oscura o más roja
+tono*=1.+(vPieza-.5)*rr.z*vec3(.2,.26,.3);
+// Junto al suelo llega menos luz
+float pie=smoothstep(-.02,.22,vAlto);
+diffuseColor.rgb*=tono*mix(vec3(.5,.42,.4),vec3(1.),vAo)*mix(.62,1.,pie);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rr.x+(kk-.4)*.2*rr.z-filo*.2,.08,1.);')
-      // El poro se nota al tacto: relieve sacado de la propia veta
-      .replace('#include <normal_fragment_maps>', `vec3 dpx=dFdx(vViewPosition),dpy=dFdy(vViewPosition);
-float hx=dFdx(kk),hy=dFdy(kk);vec3 r1=cross(dpy,normal),r2=cross(normal,dpx);float de=dot(dpx,r1);
-float lejos=1.-smoothstep(3.,9.,length(vViewPosition));
-vec3 nr=abs(de)*normal-sign(de)*(hx*r1+hy*r2)*.0011*rr.z*lejos;float ln=dot(nr,nr);
-if(ln>1e-22&&ln<1e10)normal=nr*inversesqrt(ln);`)
+      // El poro se nota al tacto: la pendiente se mide sobre la veta, píxel a píxel, y se apaga de lejos o muy de canto
+      .replace('#include <normal_fragment_maps>', `float lejos=rr.z*(1.-smoothstep(2.4,3.6,length(vViewPosition)));
+if(lejos>.001){
+vec3 dpx=dFdx(vViewPosition),dpy=dFdy(vViewPosition);
+vec3 r1=cross(dpy,normal),r2=cross(normal,dpx);float de=dot(dpx,r1);
+vec2 gx=dFdx(vVeta),gy=dFdy(vVeta);
+vec3 uv=mix(uV0,uV1,nuevo);
+float hx=dot(textureGrad(uVeta,vVeta+gx,gx*1.5,gy*1.5).rgb-ve,uv),hy=dot(textureGrad(uVeta,vVeta+gy,gx*1.5,gy*1.5).rgb-ve,uv);
+vec3 pen=(hx*r1+hy*r2)*sign(de)/max(abs(de),1e-9)*.0006*lejos;
+float cara=abs(dot(normal,normalize(vViewPosition)));
+pen*=smoothstep(.15,.6,cara)/(1.+length(pen)*2.5);
+normal=normalize(normal-pen);}`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=rr.y;')
       .replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(2.));\n#include <opaque_fragment>')
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=mix(1.,vAo,.5);reflectedLight.directSpecular*=vAo;')
   }
-  mat.customProgramCacheKey = () => 'madera-mundo'
+  mat.customProgramCacheKey = () => 'madera-mundo-2'
   let ahora = n
   const pon = (k: 0 | 1, q: NombreAcabado) => {
     const c = ACABADOS[q]
@@ -84,6 +94,22 @@ export function cargarVeta(aniso: number) {
   return vetas
 }
 
+/** La veta en gris. Punto a punto, porque Safari no aplica los filtros del lienzo. */
+function vetaGris(vetas: THREE.Texture) {
+  const c = document.createElement('canvas')
+  c.width = 512
+  c.height = 1024
+  const x = c.getContext('2d', { willReadFrequently: true })!
+  x.drawImage(vetas.image as CanvasImageSource, 0, 0, 512, 1024)
+  const d = x.getImageData(0, 0, 512, 1024)
+  for (let i = 0; i < d.data.length; i += 4) {
+    const q = 128 + (128 - (d.data[i] * 0.45 + d.data[i + 1] * 0.35 + d.data[i + 2] * 0.2)) * 1.2
+    d.data[i] = d.data[i + 1] = d.data[i + 2] = q
+  }
+  x.putImageData(d, 0, 0)
+  return c
+}
+
 /** Suelo de espiga: tablillas con su veta y su tono, en grises, para teñirlo después. */
 export function espiga(vetas: THREE.Texture, aniso: number) {
   const N = 1024
@@ -92,13 +118,13 @@ export function espiga(vetas: THREE.Texture, aniso: number) {
   const x = c.getContext('2d')!
   x.fillStyle = '#777'
   x.fillRect(0, 0, N, N)
-  const img = vetas.image as CanvasImageSource & { width: number; height: number }
+  const img = vetaGris(vetas)
   const an = N / 8
   const la = an * 4
   let s = 7
   const azar = () => (s = (s * 16807) % 2147483647) / 2147483647
   const tabla = (px: number, py: number, w: number, h: number) => {
-    const t = 178 + azar() * 60
+    const t = 190 + azar() * 48
     const sx = azar() * 0.6, sy = azar() * 0.5
     for (const dx of [0, -N, N]) for (const dy of [0, -N, N]) {
       const [X, Y] = [px + dx, py + dy]
@@ -110,8 +136,7 @@ export function espiga(vetas: THREE.Texture, aniso: number) {
       x.fillStyle = `rgb(${t},${t},${t})`
       x.fillRect(X, Y, w, h)
       x.globalCompositeOperation = 'multiply'
-      x.globalAlpha = 0.35
-      x.filter = 'grayscale(1) invert(1) contrast(1.3)'
+      x.globalAlpha = 0.3
       if (h > w) x.drawImage(img, img.width * sx, img.height * sy, img.width * 0.25, img.height * 0.5, X, Y, w, h)
       else {
         x.translate(X, Y + h)
@@ -122,9 +147,9 @@ export function espiga(vetas: THREE.Texture, aniso: number) {
     }
   }
   // Cada paso baja una tablilla y corre otra: el dibujo se cierra solo a los ocho pasos
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 1; j++) {
+  for (let i = 0; i < 8; i++) {
     tabla(i * an, i * an, la, an)
-    tabla(i * an + la, i * an + an - la + an * 0, an, la)
+    tabla(i * an + la, i * an + an - la, an, la)
   }
   const t = new THREE.CanvasTexture(c)
   t.wrapS = t.wrapT = THREE.RepeatWrapping

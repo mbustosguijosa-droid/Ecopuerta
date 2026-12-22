@@ -16,6 +16,9 @@ export type Hoja = {
   /** 0 suelta, 1 bajada */
   manilla: (x: number) => void
   cerco: (si: boolean) => void
+  angulo: () => number
+  /** Sube cada vez que cambia la forma */
+  version: () => number
   avanza: (dt: number) => boolean
   tirar: () => void
 }
@@ -33,6 +36,8 @@ function acaba(g: G, tumbada: boolean, n: number, ao?: (x: number, y: number, z:
   const nn = q.attributes.normal
   const u = new Float32Array(p.count * 2)
   const a = new Float32Array(p.count)
+  const azar = Math.sin(n * 78.233 + 1.7) * 43758.5453
+  const tono = new Float32Array(p.count).fill(azar - Math.floor(azar))
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)]
     u[i * 2] = (tumbada ? y : x + z) + n * 0.37
@@ -41,7 +46,8 @@ function acaba(g: G, tumbada: boolean, n: number, ao?: (x: number, y: number, z:
   }
   q.setAttribute('uv', new THREE.BufferAttribute(u, 2))
   if (!q.attributes.aAo) q.setAttribute('aAo', new THREE.BufferAttribute(a, 1))
-  for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv', 'aAo'].includes(k)) q.deleteAttribute(k)
+  q.setAttribute('aPieza', new THREE.BufferAttribute(tono, 1))
+  for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv', 'aAo', 'aPieza'].includes(k)) q.deleteAttribute(k)
   return q
 }
 
@@ -237,12 +243,12 @@ function marcoDePared(w: number, h: number) {
   return mergeGeometries(g)!
 }
 
-const METALES: Record<Herraje, [string, number, number]> = { laton: ['#e2b061', 1, 0.24], acero: ['#cdd2d4', 1, 0.3], negro: ['#1b1d1e', 0.55, 0.42] }
+const METALES: Record<Herraje, [string, number, number]> = { laton: ['#e2b061', 1, 0.2], acero: ['#cdd2d4', 1, 0.26], negro: ['#1b1d1e', 0.6, 0.36] }
 
 export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
   const marco = madera(vetas, d.marco)
   const panel = madera(vetas, d.panel)
-  const metal = new THREE.MeshStandardMaterial()
+  const metal = new THREE.MeshStandardMaterial({ dithering: true })
   // Un brillo puntual sin tope deja manchas en el reflejo del suelo
   metal.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight=min(outgoingLight,vec3(2.));\n#include <opaque_fragment>') }
   const raiz = new THREE.Group()
@@ -264,6 +270,7 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
   let mide = 0
   let lado = 1
   let ang = 0
+  let veces = 0
   const h: Hoja = {
     raiz, marco, panel, ahora: d,
     pon(n, ya) {
@@ -277,6 +284,7 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
       metal.metalness = me
       metal.roughness = ru
       if (!forma) return
+      veces++
       const p = piezas(n)
       for (const [q, g] of [[a, p.marco], [b, p.panel], [c, p.metal], [man, p.manilla]] as const) {
         q.geometry.dispose()
@@ -298,6 +306,8 @@ export function crearHoja(vetas: THREE.Texture, d: Diseno): Hoja {
       ang = x
       gira.rotation.y = -lado * x
     },
+    angulo: () => ang,
+    version: () => veces,
     manilla: (x) => { eje.rotation.z = lado * 0.62 * x },
     cerco(si) {
       if (si && !cer.visible) {
