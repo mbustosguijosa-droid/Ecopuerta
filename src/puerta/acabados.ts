@@ -6,9 +6,9 @@ const NOGA: [number, number, number] = [0, 0, 1]
 
 export const ACABADOS = {
   pino: { a: '#f2c987', b: '#b9742f', v: PINO, r: 0.36 },
-  sapelli: { a: '#a5522b', b: '#4a1a0c', v: SAPE, r: 0.32 },
-  sapelliclaro: { a: '#c07338', b: '#6e3214', v: SAPE, r: 0.32 },
-  nogal: { a: '#a26a3a', b: '#432314', v: NOGA, r: 0.4 },
+  sapelli: { a: '#8f4c30', b: '#42190f', v: SAPE, r: 0.32 },
+  sapelliclaro: { a: '#a9663a', b: '#632f17', v: SAPE, r: 0.32 },
+  nogal: { a: '#8e6443', b: '#3e2417', v: NOGA, r: 0.4 },
   roble: { a: '#d3a062', b: '#8f5c2a', v: PINO, r: 0.42 },
   nogaloscuro: { a: '#5b4334', b: '#251914', v: NOGA, r: 0.5 },
   crudo: { a: '#ead3ac', b: '#c9a26c', v: PINO, r: 0.86 },

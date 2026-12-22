@@ -11,7 +11,7 @@ const ENTRADA = 4.2 // pantallas de recorrido hasta cruzar la puerta
 const PASO = 0.7 // pantallas por cada trabajo de la fila
 const N = OBRAS.length + 1 // el último es el que falta por hacer
 const LARGO = ENTRADA + PASO * (N - 1) + 0.5
-const SALA = ['#d6e2e6', '#b7c8ce']
+const SALAS: [string, string][] = [...OBRAS.map((o) => o.sala), ['#ffc93c', '#eab32c']]
 
 /** Qué es cada pieza de la puerta */
 const PIEZAS: Record<string, [string, string]> = {
@@ -32,6 +32,7 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
   const motor = useRef<Motor | null>(null)
   const actos = useRef<(HTMLDivElement | null)[]>([])
   const sala = useRef<HTMLDivElement>(null)
+  const senas = useRef<(HTMLSpanElement | null)[]>([])
   const nota = useRef<HTMLDivElement>(null)
   const gesto = useRef<{ x: number; y: number; movido: boolean } | null>(null)
   const [listo, setListo] = useState(false)
@@ -65,18 +66,27 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
       ACTOS.forEach(([a, b, d, e], k) => muestra(actos.current[k], tramo(t, a, b) * (1 - tramo(t, d, e))))
       muestra(sala.current, tramo(t, 0.94, 0.995))
       if (t < 0.15 || t > 0.6) setPieza(null)
+      const k = Math.round(g)
+      const cerca = t > 0.985 && !ab ? 1 - tramo(Math.abs(g - k), 0.06, 0.16) : 0
+      senas.current.forEach((e, n) => {
+        const q = OBRAS[k]?.senas[n]
+        const p = q && cerca ? m?.punto(k, q[1], q[2]) : null
+        muestra(e, p ? cerca : 0)
+        if (!e || !p) return
+        e.style.transform = `translate(${p[0]}px,${p[1]}px)`
+        e.toggleAttribute('data-izq', p[0] > c.clientWidth - 190)
+      })
       setDentro(t > 0.9)
       setAbierta(ab)
       setI(Math.round(g))
     }
     import('../puerta/motor')
       // Un lienzo solo admite un motor: si ya nos hemos ido, no se crea
-      .then(({ crearMotor }) => (vivo ? crearMotor(c, OBRAS.map((o) => o.clave), pintar, () => {}) : null))
+      .then(({ crearMotor }) => (vivo ? crearMotor(c, OBRAS.map((o) => o.clave), SALAS, pintar, () => {}) : null))
       .then((x) => {
         if (!x) return
         if (!vivo) return x.parar()
         m = motor.current = x
-        m.colores(SALA[0], SALA[1])
         const [t, g] = donde()
         m.progreso(t, g, true)
         setListo(true)
@@ -144,7 +154,8 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
     )
 
   const o = OBRAS[i]
-  const verbo = o?.clave === 'armario' ? 'Abrir el armario' : o?.clave === 'vestidor' ? 'Abrir los cajones' : 'Abrir la puerta'
+  // Las puertas se abren para ver su foto; los muebles se abren de verdad
+  const verbo = o?.clave === 'armario' ? 'Abrir el armario' : o?.clave === 'vestidor' ? 'Abrir los cajones' : null
   return (
     <section ref={sec} id="inicio" className="portada" tabIndex={-1} style={{ height: `${(LARGO + 1) * 100}svh` }}>
       <span id="trabajos" className="ancla" tabIndex={-1} style={{ top: `${(ENTRADA + 0.1) * 100}svh` }} />
@@ -169,10 +180,16 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
               }
               if (e.pointerType !== 'mouse') return
               motor.current?.puntero(...punto(e))
-              const h = dentro ? (motor.current?.tocar(...punto(e)) ?? -1) >= 0 : !!senala(e)
+              const k = dentro ? (motor.current?.tocar(...punto(e)) ?? -1) : -1
+              motor.current?.sobre(k)
+              const h = dentro ? k >= 0 : !!senala(e)
               e.currentTarget.style.cursor = h ? 'pointer' : ''
             }}
-            onPointerLeave={(e) => e.pointerType === 'mouse' && setPieza(null)}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== 'mouse') return
+              setPieza(null)
+              motor.current?.sobre(-1)
+            }}
             onPointerCancel={() => (gesto.current = null)}
             onPointerUp={(e) => {
               const g = gesto.current
@@ -181,7 +198,8 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
               if (!m || !g || g.movido) return
               if (!dentro) return void senala(e)
               const k = m.tocar(...punto(e))
-              if (k === i) m.abrir(!abierta)
+              if (k === i && verbo) m.abrir(!abierta)
+              else if (k === i && o) abrir(o.clave)
               else if (k >= 0) ir(k)
             }}
           />
@@ -202,7 +220,10 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
             {pieza && PIEZAS[pieza] && <div><b>{PIEZAS[pieza][0]}</b><p>{PIEZAS[pieza][1]}</p></div>}
           </div>
 
-          <div ref={sala} className="sala">
+          <div ref={sala} className="sala" style={{ ['--fondo' as string]: SALAS[i][0], ['--anillo' as string]: SALAS[i][0] }}>
+            {[0, 1].map((n) => (
+              <span key={n} className="sena" ref={(e) => { senas.current[n] = e }}><i /><b>{o?.senas[n]?.[0]}</b></span>
+            ))}
             <div className="obra-texto" key={i}>
               <h2>{o ? o.nombre.join(' ') : 'La siguiente es la tuya'}</h2>
               <p>{o ? o.texto : 'Esta todavía no existe. Cuéntanos cómo la imaginas y la hacemos a tu medida.'}</p>
@@ -210,8 +231,8 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
               <div className="botones">
                 {o ? (
                   <>
-                    <Boton onClick={() => motor.current?.abrir(!abierta)}>{abierta ? 'Cerrar' : verbo}</Boton>
-                    <Boton hueco onClick={() => abrir(o.clave)}>Ver la foto</Boton>
+                    {verbo && <Boton onClick={() => motor.current?.abrir(!abierta)}>{abierta ? 'Cerrar' : verbo}</Boton>}
+                    <Boton hueco={!!verbo} onClick={() => abrir(o.clave)}>{verbo ? 'Ver la foto' : 'Abrir y ver la foto'}</Boton>
                   </>
                 ) : <Boton href={carta('Una puerta a medida')}>Escribir un correo</Boton>}
               </div>
@@ -229,8 +250,8 @@ export default function Portada({ abrir }: { abrir: (c: Clave) => void }) {
   )
 }
 
-function Muestras({ titulo, ahora, foto, pon }: { titulo: string; ahora: NombreAcabado | null; foto: string; pon: (n: NombreAcabado | null) => void }) {
-  const todas = [{ id: null, n: foto }, ...MUESTRAS]
+export function Muestras({ titulo, ahora, foto, pon }: { titulo: string; ahora: NombreAcabado | null; foto?: string; pon: (n: NombreAcabado | null) => void }) {
+  const todas = foto ? [{ id: null, n: foto }, ...MUESTRAS] : MUESTRAS
   return (
     <div className="muestras" role="group" aria-label={titulo}>
       <p>{titulo}: <b>{todas.find((x) => x.id === ahora)!.n}</b></p>

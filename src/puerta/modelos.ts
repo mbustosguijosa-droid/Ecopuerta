@@ -17,6 +17,7 @@ export const COMO_LA_FOTO: Record<Clave, Record<string, NombreAcabado>> = {
   entrada: { marco: 'sapelli', moldura: 'sapelliclaro' },
   seguridad: { marco: 'nogal', cerco: 'roble' },
   lacadas: { marco: 'gris' },
+  blanca: { marco: 'blanco' },
   armario: { marco: 'hueso', cuerpo: 'blanco' },
   vestidor: { marco: 'hueso', cuerpo: 'nogaloscuro' },
 }
@@ -37,7 +38,7 @@ type Uni = { value: THREE.Color | THREE.Vector3 | THREE.Texture | number }
 export type Madera = { mat: THREE.MeshStandardMaterial; u: Record<string, Uni>; pon: (lado: 0 | 1, n: NombreAcabado) => void; ahora: NombreAcabado }
 
 /** Madera o lacado. El cambio de acabado baja por la pieza como una mano de barniz. */
-function madera(vetas: THREE.Texture, ao: THREE.Texture, n: NombreAcabado): Madera {
+export function madera(vetas: THREE.Texture, ao: THREE.Texture | null, n: NombreAcabado): Madera {
   const u: Record<string, Uni> = {
     uVeta: { value: vetas }, uPaso: { value: 1 },
     uA0: { value: new THREE.Color() }, uB0: { value: new THREE.Color() }, uV0: { value: new THREE.Vector3() }, uR0: { value: 0 },
@@ -59,9 +60,9 @@ float k0=dot(ve,uV0),k1=dot(ve,uV1),kk=mix(k0,k1,nuevo);
 float filo=nuevo*(1.-smoothstep(corte,corte+.3,vAlto));
 diffuseColor.rgb*=mix(mix(uA0,uB0,k0),mix(uA1,uB1,k1),nuevo);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(mix(uR0,uR1,nuevo)+(kk-.4)*.16-filo*.2,.08,1.);')
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.6);reflectedLight.directSpecular*=ambientOcclusion;')
+      .replace('#include <aomap_fragment>', !ao ? '' : '#include <aomap_fragment>\nreflectedLight.directDiffuse*=mix(1.,ambientOcclusion,.6);reflectedLight.directSpecular*=ambientOcclusion;')
   }
-  mat.customProgramCacheKey = () => 'madera'
+  mat.customProgramCacheKey = () => (ao ? 'madera' : 'madera-sin-luz')
   const m: Madera = {
     mat, u, ahora: n,
     pon(lado, q) {
@@ -85,6 +86,7 @@ export type Mueble = {
   dentro: THREE.Group // centrado, apoyado en el suelo
   ancho: number
   hoja: THREE.Group | null
+  cerco: THREE.Group | null
   maderas: Record<string, Madera>
   materiales: THREE.Material[]
   piezas: Pieza[]
@@ -98,10 +100,15 @@ const listo = (t: THREE.Texture) => {
   return t
 }
 
-export async function cargar(clave: Clave, aniso: number): Promise<Mueble> {
+export async function cargarVeta(aniso: number) {
   vetas ??= listo(await texturas.loadAsync(veta))
   vetas.wrapS = vetas.wrapT = THREE.RepeatWrapping
   vetas.anisotropy = aniso
+  return vetas
+}
+
+export async function cargar(clave: Clave, aniso: number): Promise<Mueble> {
+  const vetas = await cargarVeta(aniso)
   const [g, ao] = await Promise.all([cargador.loadAsync(glb[`../modelos/${clave}.glb`]), texturas.loadAsync(luces[`../modelos/${clave}-luz.webp`])])
   listo(ao)
   ao.flipY = false
@@ -163,7 +170,7 @@ function monta(clave: Clave, escena: THREE.Object3D, vetas: THREE.Texture, ao: T
   }
   let abre: Mueble['abre']
   if (puerta) {
-    const der = clave === 'castellana' || clave === 'lacadas'
+    const der = clave === 'castellana' || clave === 'lacadas' || clave === 'blanca'
     const e = eje(grupos.hoja, der ? ANCHO : 0, 0.0225)
     // La manilla gira sobre su cuello
     const cx = 0.0711 - (der ? ANCHO : 0)
@@ -199,7 +206,7 @@ function monta(clave: Clave, escena: THREE.Object3D, vetas: THREE.Texture, ao: T
   }
 
   const piezas: Pieza[] = clave === 'castellana' ? despiece(mallas) : []
-  return { clave, raiz, dentro, ancho, hoja: grupos.hoja ?? null, maderas, materiales: [...Object.values(maderas).map((m) => m.mat), ...Object.values(otros)], piezas, abre }
+  return { clave, raiz, dentro, ancho, hoja: grupos.hoja ?? null, cerco: grupos.cerco ?? null, maderas, materiales: [...Object.values(maderas).map((m) => m.mat), ...Object.values(otros)], piezas, abre }
 }
 
 /** Dónde flota cada pieza antes de montarse y en qué momento entra (a..b del montaje). */

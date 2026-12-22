@@ -3,11 +3,13 @@ import { LogoMark } from './Logo'
 import Boton from './Boton'
 import Portada from './secciones/Portada'
 import Hacemos from './secciones/Hacemos'
-import { Correo, Familia, Pasos } from './secciones/Resto'
+import { Correo } from './secciones/Resto'
+import Pasos from './secciones/Pasos'
+import Taller from './secciones/Taller'
 import Ficha from './secciones/Ficha'
 import { carta, obra, type Clave } from './datos'
 
-const MENU = [['#trabajos', 'Trabajos'], ['#hacemos', 'Qué hacemos'], ['#pasos', 'Cómo trabajamos'], ['#taller', 'La familia']]
+const MENU = [['#trabajos', 'Trabajos'], ['#hacemos', 'Qué hacemos'], ['#pasos', 'Cómo trabajamos'], ['#taller', 'El taller']]
 
 function Cabecera() {
   const [menu, setMenu] = useState(false)
@@ -58,7 +60,7 @@ export default function App() {
         <Portada abrir={abrir} />
         <Hacemos abrir={abrir} />
         <Pasos />
-        <Familia />
+        <Taller />
         <Correo />
       </main>
       {ficha && <Ficha key={ficha} obra={obra(ficha)} cambiar={abrir} cerrar={cerrar} />}

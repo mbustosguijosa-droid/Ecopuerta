@@ -176,6 +176,17 @@ def lacada():
     for q in (.24, 1.02, 1.8): bisagra(W, q, 'negro')
     cerco('marco', fuera=.07)
 
+def blanca():
+    c = T / 2; m = 'marco'; x0, x1 = .093 * W, .9 * W
+    caja('hoja', 0, W, 0, H, -c, c, m, 'hoja', bisel=.003)
+    for i, (a, b) in enumerate(((.04, .187), (.212, .514), (.538, .638), (.657, .933))):
+        z0, z1 = H * (1 - b), H * (1 - a)
+        marco(f'moldura{i}', x0, x1, z0, z1, [(0, 0), (0, .004), (.004, .0095), (.012, .012), (.02, .0105), (.026, .005), (.032, .0035), (.036, .0005), (.05, .0005), (.054, .004), (.0545, 0)], m)
+        placa(f'campo{i}', [(x0 + .054, z0 + .054), (x1 - .054, z0 + .054), (x1 - .054, z1 - .054), (x0 + .054, z1 - .054)], -c, -c - .004, m, 'moldura', bisel=.0025)
+    torno('hueco', [(.0115, 0), (.0115, .0012), (.001, .0012)], (.045 * W, -c, .965), 'negro', 'herraje', n=28)
+    for z in (.24, 1.02, 1.8): bisagra(W, z, 'acero')
+    cerco('marco', fuera=.07)
+
 def prenda(nombre, x, z, largo, color, an=.42, grupo='cuerpo', y=.29):
     """Una prenda en su percha, de canto a la puerta."""
     bm = bmesh.new(); n = 26; capas = []
@@ -248,7 +259,7 @@ def vestidor():
     caja('led', xs[0] + .03, xs[1] - .03, .893, .899, .03, .045, 'luz', 'luz', g, bisel=0)
     for i in range(1, 6): caja('led', xs[2] + .03, xs[3] - .03, .353 + i * .32, .359 + i * .32, .03, .042, 'luz', 'luz', g, bisel=0)
 
-{'castellana': castellana, 'entrada': entrada, 'seguridad': seguridad, 'lacadas': lacada, 'armario': armario, 'vestidor': vestidor}[que]()
+{'castellana': castellana, 'entrada': entrada, 'seguridad': seguridad, 'lacadas': lacada, 'blanca': blanca, 'armario': armario, 'vestidor': vestidor}[que]()
 
 # Se juntan por grupo y material las que no se mueven sueltas
 if que != 'castellana':
