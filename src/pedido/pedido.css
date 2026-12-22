@@ -98,3 +98,4 @@
   .p-juego button{padding:0}
   .p-juego span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+@media(max-width:899px){.p .s-resumen>div{grid-template-columns:minmax(8.6em,.9fr) 1fr auto;column-gap:10px}}

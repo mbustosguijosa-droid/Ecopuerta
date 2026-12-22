@@ -97,3 +97,13 @@ test('las reglas del SQL son las mismas que las de la web', async () => {
   const sql = await readFile(new URL('../../../supabase/pedidos.sql', import.meta.url), 'utf8')
   assert.equal(sql, reglasSql(sql), 'Ejecuta: node scripts/pedidos-prueba.mjs --reglas')
 })
+
+test('lo que escribe el cliente llega entero al correo del taller y sin poder ejecutar nada', async () => {
+  const cartas = []
+  const m = await medios({ correo: { enviar: async (c) => { cartas.push(c) } } })
+  const observaciones = Array.from({ length: 40 }, (_, i) => `línea ${i}`).join('\n') + '<img src=x>'
+  assert.equal((await atender(pide(cuerpo({ contacto: { ...ANA, observaciones } })), m)).status, 200)
+  assert.match(cartas[0].html, /línea 39/)
+  assert.doesNotMatch(cartas[0].html, /<img src=x>/)
+  assert.doesNotMatch(cartas[1].html, /línea 39/)
+})

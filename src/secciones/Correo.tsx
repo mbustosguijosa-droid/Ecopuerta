@@ -1,12 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CORREO, FACEBOOK, INSTAGRAM, carta } from '../datos'
 import abierta from '../fotos/abierta.webp'
 import abiertaMovil from '../fotos/abierta-movil.webp'
 import { LogoMark } from '../Logo'
 import { Boton, Enlace, cuida } from '../sistema'
+import { quieto } from '../util'
 
 export default function Correo({ configurar }: { configurar: () => void }) {
   const [copiado, setCopiado] = useState(false)
+  const fondo = useRef<HTMLElement>(null)
+  const [vista, setVista] = useState(quieto)
+  // La última puerta se abre una vez, al llegar: de una rendija de luz a la fachada entera
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      setVista(true)
+      io.disconnect()
+    }, { threshold: 0.35 })
+    io.observe(fondo.current!)
+    return () => io.disconnect()
+  }, [])
   const copiar = async () => {
     try {
       await navigator.clipboard.writeText(CORREO)
@@ -18,7 +31,7 @@ export default function Correo({ configurar }: { configurar: () => void }) {
   }
   return (
     <section id="correo" className="correo" data-tono="noche" tabIndex={-1} aria-labelledby="cor-t">
-      <picture className="correo-fondo" aria-hidden="true"><source media="(max-width:899px)" srcSet={abiertaMovil} /><img src={abierta} alt="" loading="lazy" /></picture>
+      <picture ref={fondo} className="correo-fondo" aria-hidden="true" data-abierta={vista || undefined}><source media="(max-width:899px)" srcSet={abiertaMovil} /><img src={abierta} alt="" loading="lazy" /></picture>
       <h2 id="cor-t" className="s-titulo">{cuida('La puerta está abierta')}</h2>
       <p className="s-entradilla">Cuéntanos qué necesitas. Si puedes, manda una foto del hueco y unas medidas aproximadas.</p>
       <a id="dir" className="correo-dir" href={carta('Hola, Ecopuerta')}>{CORREO}</a>

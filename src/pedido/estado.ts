@@ -20,6 +20,10 @@ function guarda(d: Diseno) {
 function empieza(modelo: Modelo): Ajuste {
   const e = leerEnlace(location.hash)
   if (e) return e
+  if (location.hash.startsWith('#mi-puerta')) {
+    const texto = 'Este enlace no se entiende: puede estar cortado o ser antiguo. Pide que te lo manden otra vez. Mientras, esta es la puerta de partida.'
+    return { d: partida(modelo), cambios: [{ campo: 'modelo', texto }] }
+  }
   const d = leerDiseno(leerCajon()[modelo])
   return d?.modelo === modelo ? ajustar(d) : { d: partida(modelo), cambios: [] }
 }

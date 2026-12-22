@@ -45,8 +45,9 @@ export type SinClave = Omit<Pedido, 'clave'>
 export function crearEnviador({ url = '/api/pedido', pide = fetch.bind(globalThis) as typeof fetch, espera = 20000 } = {}) {
   let clave = '', de = '', enVuelo: Promise<Respuesta> | null = null, hecho: Hecho | null = null
   return function enviar(p: SinClave): Promise<Respuesta> {
-    if (enVuelo) return enVuelo
     const huella = JSON.stringify([p.diseno, p.contacto])
+    // Si sale otra puerta mientras se manda la anterior, espera su turno: nunca se confirma la que no es
+    if (enVuelo) return huella === de ? enVuelo : enVuelo.then(() => enviar(p))
     if (huella !== de) { de = huella; clave = uuid(); hecho = null }
     // Si ya llegó, solo se repite para volver a mandar el correo que quedó pendiente
     if (hecho?.correo === 'enviado') return Promise.resolve(hecho)

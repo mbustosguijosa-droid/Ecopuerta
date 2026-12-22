@@ -44,7 +44,7 @@ Las pruebas de la base de datos se saltan si no se da un PostgreSQL vacío y des
 Si falta alguna, `/api/pedido` contesta que el servicio no está disponible y no guarda nada.
 
 5. **Texto legal.** Falta la política de privacidad: quién trata los datos, para qué y cuánto tiempo. Hay que enlazarla junto a la casilla del formulario y decidir cuándo se borran los pedidos viejos. Ahora no se borran solos.
-6. **Un envío de prueba en Vercel** antes de anunciarlo. No se ha desplegado ni se ha llamado a ningún servicio real. En concreto, no se ha comprobado que Vercel compile los archivos de `api/` tal como importan los de `src/pedido/`, con la extensión `.ts`.
+6. **Un envío de prueba en Vercel** antes de anunciarlo. No se ha desplegado ni se ha llamado a ningún servicio real. La compilación de Vercel sí se ha probado aquí con `vercel build`: la función carga. Depende de `rewriteRelativeImportExtensions` en `api/tsconfig.json` y de TypeScript 5.7 o posterior.
 
 ## Cuidados
 

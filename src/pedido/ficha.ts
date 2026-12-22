@@ -27,7 +27,7 @@ export function renglones(d: Diseno): [string, string][] {
     ...r.partes.map(([p, n]): [string, string] => [`Acabado: ${n.toLowerCase()}`, nombreAcabado(d[p])]),
     ['Dibujo', r.filas ? `${d.filas} ${r.filas.de}` : r.fijo ?? ''],
     ['Bisagras', `A la ${d.mano}, vista desde el lado hacia el que se abre`],
-    ['Tirador', NOMBRE_TIRADOR[d.tirador]],
+    ['Para abrir', NOMBRE_TIRADOR[d.tirador]],
     ['Color del herraje', NOMBRE_HERRAJE[d.herraje]],
     ['Mirilla', d.mirilla ? 'Sí' : 'No'],
   ]
@@ -49,6 +49,9 @@ header p{text-align:right}header b{display:block;font-size:14pt;font-variant-num
 .prueba{margin-top:4mm;padding:3mm 4mm;background:#a3271f;color:#fff;font-size:13pt;font-weight:700;text-align:center}
 .prueba small{display:block;font-size:9.5pt;font-weight:400}
 .ojo{margin-top:4mm;font-size:12pt}
+
+/* La segunda crece si el cliente escribe mucho: nunca se corta nada */
+.hoja:last-child{height:auto;min-height:297mm;overflow:visible}
 .cuerpo{display:grid;grid-template-columns:auto 1fr;gap:9mm;margin-top:5mm;flex:1;min-height:0}
 .cuerpo svg{display:block;max-width:none}
 figcaption{margin-top:2mm;font-size:8.5pt;color:#4d5d64;max-width:76mm}

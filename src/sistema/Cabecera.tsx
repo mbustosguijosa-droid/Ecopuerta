@@ -17,6 +17,7 @@ export function Cabecera({ enlaces, accion, ahora, tono, alInicio = '#inicio' }:
 }) {
   const [visto, setVisto] = useState<Tono>('escena')
   const [menu, setMenu] = useState(false)
+  const [solida, setSolida] = useState(false)
   const boton = useRef<HTMLButtonElement>(null)
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -28,6 +29,13 @@ export function Cabecera({ enlaces, accion, ahora, tono, alInicio = '#inicio' }:
     document.querySelectorAll('main [data-tono],section[data-tono]').forEach((s) => io.observe(s))
     return () => io.disconnect()
   }, [tono])
+  // Sobre la escena no lleva fondo hasta que empieza a pasar contenido por debajo
+  useEffect(() => {
+    const mira = () => setSolida(scrollY > innerHeight * 0.4)
+    mira()
+    addEventListener('scroll', mira, { passive: true })
+    return () => removeEventListener('scroll', mira)
+  }, [])
   useEffect(() => {
     if (!menu) return
     const c = (e: KeyboardEvent) => {
@@ -54,14 +62,14 @@ export function Cabecera({ enlaces, accion, ahora, tono, alInicio = '#inicio' }:
     }
   }, [menu])
   return (
-    <header className="s-cabecera" data-tono={menu ? 'escena' : (tono ?? visto)} data-menu={menu || undefined}>
+    <header className="s-cabecera" data-tono={menu ? 'escena' : (tono ?? visto)} data-solida={solida || undefined} data-menu={menu || undefined}>
       <a className="s-marca" href={alInicio} aria-label="Ecopuerta, al inicio" onClick={() => setMenu(false)}><LogoMark className="s-logo" /><span>Ecopuerta</span></a>
       <button ref={boton} type="button" className="s-menu-boton" aria-expanded={menu} aria-controls="s-menu" onClick={() => setMenu(!menu)}>
         <span>{menu ? 'Cerrar' : 'Menú'}</span><i aria-hidden="true" />
       </button>
       <nav ref={nav} id="s-menu" aria-label="Principal">
         <ul>{enlaces.map((e) => <li key={e.href}><a href={e.href} aria-current={e.href === ahora ? 'true' : undefined} onClick={() => setMenu(false)}>{e.n}</a></li>)}</ul>
-        {accion && <div className="s-cabecera-accion">{accion}</div>}
+        {accion && <div className="s-cabecera-accion" onClick={() => setMenu(false)}>{accion}</div>}
       </nav>
     </header>
   )

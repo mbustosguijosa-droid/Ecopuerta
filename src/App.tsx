@@ -9,10 +9,12 @@ import Taller from './secciones/Taller'
 import Correo from './secciones/Correo'
 import Foto from './secciones/Foto'
 import { Boton, Cabecera } from './sistema'
+import { COMO_LA_FOTO } from './mundo/fila'
+import { Red } from './Red'
 import { inerte, quieto } from './util'
 
 const Configurador = lazy(() => import('./pedido/Configurador'))
-const ENLACES = [{ n: 'Puertas', href: '#trabajos' }, { n: 'Qué hacemos', href: '#hacemos' }, { n: 'El taller', href: '#taller' }]
+const ENLACES = [{ n: 'Puertas', href: '#trabajos' }, { n: 'Qué hacemos', href: '#hacemos' }, { n: 'El taller', href: '#taller' }, { n: 'Escribir', href: '#correo' }]
 const DESTINOS = ['#trabajos', '#hacemos', '#taller', '#correo', '#mi-puerta']
 
 export default function App() {
@@ -22,7 +24,12 @@ export default function App() {
   const [modelo, setModelo] = useState<Modelo | null>(null)
   const [foto, setFoto] = useState<Clave | null>(null)
   const [ver, setVer] = useState(false)
-  const antes = useRef<HTMLElement | null>(null)
+  const [vez, setVez] = useState(0)
+  /** A dónde se vuelve al cerrar: qué tenía el foco y por dónde iba la página */
+  const antes = useRef<{ foco: HTMLElement | null; y: number }>({ foco: null, y: 0 })
+  const antesFoto = useRef<HTMLElement | null>(null)
+  const abierto = useRef<Modelo | null>(null)
+  const vuelve = useRef(false)
   const entrar = useCallback(() => setDentro(true), [])
 
   useEffect(() => {
@@ -31,42 +38,110 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const configurar = useCallback((m: Modelo) => {
+  const abre = useCallback((m: Modelo) => {
     if (!mundo) return
-    antes.current = document.activeElement as HTMLElement | null
+    if (!abierto.current) {
+      const a = document.activeElement as HTMLElement | null
+      antes.current = { foco: a?.closest('dialog') ? antesFoto.current : a, y: scrollY }
+    }
+    abierto.current = m
     setVer(false)
     const lejos = scrollY > 40
     if (lejos) scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' })
     mundo.ir(FILA.indexOf(m))
     setTimeout(() => {
+      if (abierto.current !== m) return
       mundo.configurar(FILA.indexOf(m))
       setModelo(m)
+      setVez((n) => n + 1)
     }, lejos && !quieto ? 600 : 0)
   }, [mundo])
-  const cerrar = useCallback(() => {
+  const cierra = useCallback(() => {
+    const m = abierto.current
+    if (!m) return
+    abierto.current = null
     mundo?.configurar(null)
+    // La galería enseña los trabajos como son. La puerta a medio hacer queda guardada para la próxima vez
+    mundo?.disenar(COMO_LA_FOTO[m])
     setModelo(null)
-    requestAnimationFrame(() => antes.current?.focus({ preventScroll: true }))
+    vuelve.current = true
   }, [mundo])
+  // Ya cerrado y con la página otra vez activa: la vista y el foco, donde estaban
   useEffect(() => {
-    document.documentElement.classList.toggle('s-quieta', !!modelo)
+    if (modelo || !vuelve.current) return
+    vuelve.current = false
+    const { foco, y } = antes.current
+    // Un cuadro después: «Atrás» mueve la página por su cuenta
+    const c = requestAnimationFrame(() => {
+      scrollTo({ top: y, behavior: 'instant' })
+      // La cabecera se quita mientras el configurador está abierto: su botón ya es otro
+      const vale = foco?.isConnected ? foco : [...document.querySelectorAll<HTMLElement>('.s-cabecera-accion button,.s-menu-boton')].find((q) => q.checkVisibility({ visibilityProperty: true }))
+      vale?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(c)
   }, [modelo])
-  // Quien abre un enlace compartido llega directamente a su puerta
+  // El configurador es una página más: con «Atrás» se cierra, no se sale de la web
+  const configurar = useCallback((m: Modelo) => {
+    if (!mundo || abierto.current) return
+    try { history.pushState({ puerta: m }, '', location.href) } catch { /* dentro de otra página no se puede: se cierra igual con su botón */ }
+    abre(m)
+  }, [mundo, abre])
+  const cerrar = useCallback(() => {
+    if (!abierto.current) return
+    const suya = !!(history.state as { puerta?: Modelo } | null)?.puerta
+    cierra()
+    if (suya) history.back()
+  }, [cierra])
   useEffect(() => {
-    if (!mundo || !location.hash.startsWith('#mi-puerta')) return
-    const suya = /=v1\.([a-z]+)\./.exec(location.hash)?.[1] as Modelo
-    configurar(FILA.includes(suya) ? suya : 'entrada')
-  }, [mundo, configurar])
+    const mueve = (e: PopStateEvent) => {
+      const m = (e.state as { puerta?: Modelo } | null)?.puerta
+      if (m && FILA.includes(m) && !abierto.current) abre(m)
+      else if (!m) cierra()
+    }
+    addEventListener('popstate', mueve)
+    return () => removeEventListener('popstate', mueve)
+  }, [abre, cierra])
+  useEffect(() => {
+    document.documentElement.classList.toggle('s-quieta', !dentro || !!modelo)
+  }, [dentro, modelo])
+  // Quien abre un enlace compartido llega directamente a su puerta, también con la web ya abierta
+  useEffect(() => {
+    if (!mundo) return
+    const mira = () => {
+      const h = location.hash
+      if (!h.startsWith('#mi-puerta')) return
+      setDentro(true)
+      mundo.entrar(true)
+      try {
+        // Se quita de la entrada de debajo, para que «Atrás» no vuelva a abrirla
+        history.replaceState(null, '', location.pathname + location.search)
+        history.pushState({ puerta: 'entrada' }, '', location.pathname + location.search + h)
+      } catch { /* sin historial */ }
+      const suya = /=v1\.([a-z]+)\./.exec(h)?.[1] as Modelo
+      abre(FILA.includes(suya) ? suya : 'entrada')
+    }
+    mira()
+    addEventListener('hashchange', mira)
+    return () => removeEventListener('hashchange', mira)
+  }, [mundo, abre])
+  // Se trae mientras la persona mira la galería, para que abra al momento
+  useEffect(() => {
+    if (!mundo || !dentro) return
+    const t = setTimeout(() => { import('./pedido/Configurador').catch(() => {}) }, 1500)
+    return () => clearTimeout(t)
+  }, [mundo, dentro])
 
   const verFoto = useCallback((c: Clave) => {
+    antesFoto.current = document.activeElement as HTMLElement | null
     setFoto(c)
     setVer(true)
   }, [])
   return (
     <>
       {dentro && <a className="saltar s-boton-icono" href="#hacemos">Saltar a qué hacemos</a>}
-      {dentro && !modelo && <Cabecera enlaces={ENLACES} accion={<Boton corto segundo icono="correo" href="#correo">Escribir</Boton>} />}
+      {dentro && !modelo && <Cabecera enlaces={ENLACES} accion={<Boton corto onClick={() => configurar('entrada')}>Haz tu puerta</Boton>} />}
       <main>
+        {dentro && <h1 className="s-oculto">Ecopuerta Factory, puertas hechas a tu medida</h1>}
         <Escena dentro={dentro} alEntrar={entrar} alMundo={setMundo} configurar={configurar} verFoto={verFoto} tapada={!!modelo} />
         <div className="resto" data-fuera={!dentro || undefined} {...inerte(!dentro || !!modelo)}>
           <Hacemos verFoto={verFoto} />
@@ -75,7 +150,7 @@ export default function App() {
           <Correo configurar={() => configurar('entrada')} />
         </div>
       </main>
-      {modelo && mundo && <Suspense><Configurador mundo={mundo} inicial={modelo} cerrar={cerrar} /></Suspense>}
+      {modelo && mundo && <Red key={vez} volver={cerrar}><Suspense><Configurador mundo={mundo} inicial={modelo} cerrar={cerrar} /></Suspense></Red>}
       {foto && <Foto clave={foto} abierto={ver} cerrar={() => setVer(false)} configurar={configurar} />}
     </>
   )

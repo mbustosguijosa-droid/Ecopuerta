@@ -1,26 +1,113 @@
-import { cuida } from '../sistema'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { obra, type Clave } from '../datos'
+import { Icono, cuida } from '../sistema'
+import { quieto } from '../util'
 
-// La misma puerta en cuatro momentos: el hueco, su medida, la hoja y ya colgada
 const PASOS = [
-  { n: 'Hablamos', t: 'Nos cuentas qué necesitas y te aconsejamos.', d: null },
-  { n: 'Medimos', t: 'Vamos a tu casa y tomamos las medidas.', d: <path d="M20 112h60M20 107v10M80 107v10M8 8v92M3 8h10M3 100h10" fill="none" stroke="#316f82" strokeWidth="2.5" /> },
-  { n: 'Fabricamos', t: 'Cortamos, montamos y barnizamos en el taller.', d: <g transform="translate(0 0)"><rect x="24" y="12" width="52" height="88" rx="1.5" fill="#1b5668" /><path d="M31 20h38v30H31zM31 58h38v34H31z" fill="#316f82" /></g> },
-  { n: 'Montamos', t: 'La llevamos y la colocamos nosotros.', d: <><rect x="24" y="12" width="52" height="88" fill="#ffc19a" /><path d="M24 12l33-8v104l-33-8z" fill="#1b5668" /><path d="M29 20l22-5v34l-22 1zM29 58l22-1v41l-22-5z" fill="#316f82" /><path d="M24 100h52l20 16H32z" fill="#ffc19a" opacity=".6" /></> },
+  { n: 'Hablamos', t: 'Nos cuentas qué necesitas y te aconsejamos.' },
+  { n: 'Medimos', t: 'Vamos a tu casa y tomamos las medidas.' },
+  { n: 'Fabricamos', t: 'Cortamos, montamos y barnizamos en el taller.' },
+  { n: 'Montamos', t: 'La llevamos y la colocamos nosotros.' },
 ]
+/** Las puertas que esperan a los lados del hueco: dos y dos */
+const PUERTAS: Clave[] = ['entrada', 'seguridad', 'lacadas', 'castellana']
+/** Cuándo empieza cada paso la primera vez que se ve, en ms */
+const MARCAS = [1100, 2300, 4500]
+const ULTIMO = PASOS.length - 1
+/** Los seis trozos de la hoja: columna, fila y de dónde viene cada uno */
+const TROZOS = [[0, 0, -38, -16], [1, 0, 34, -22], [0, 1, -56, 4], [1, 1, 52, -4], [0, 2, -30, 18], [1, 2, 44, 14]]
 
+/** Una puerta de verdad en cuatro momentos: el hueco, su medida, la hoja y ya colgada. */
 export default function Pasos() {
+  const escena = useRef<HTMLDivElement>(null)
+  const tiempos = useRef<number[]>([])
+  const [p, setP] = useState(quieto ? ULTIMO : 0)
+  const [cual, setCual] = useState<Clave>('castellana')
+  const [ancho, setAncho] = useState(100)
+  const [abierta, setAbierta] = useState(true)
+
+  const parar = () => {
+    tiempos.current.forEach(clearTimeout)
+    tiempos.current = []
+  }
+  // La primera vez se cuenta sola, de principio a fin. Al tocar cualquier cosa, manda quien la toca
+  useEffect(() => {
+    if (quieto) return
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      tiempos.current = MARCAS.map((ms, k) => window.setTimeout(() => setP(k + 1), ms))
+    }, { threshold: 0.6 })
+    io.observe(escena.current!)
+    const s = escena.current!.closest('section')!
+    const manda = () => {
+      io.disconnect()
+      parar()
+    }
+    s.addEventListener('pointerdown', manda)
+    s.addEventListener('keydown', manda)
+    return () => {
+      manda()
+      s.removeEventListener('pointerdown', manda)
+      s.removeEventListener('keydown', manda)
+    }
+  }, [])
+
+  const ir = (k: number) => {
+    setAbierta(true)
+    setP(k)
+  }
+  const elegida = obra(cual)
+  const nombre = (c: Clave) => obra(c).nombre.join(' ')
+  const montada = p === ULTIMO
+  const hoja = { '--hoja': `url(${elegida.hoja})` } as CSSProperties
+  const espera = (c: Clave) => (
+    <button key={c} type="button" className="espera" aria-pressed={c === cual} aria-label={nombre(c)} title={nombre(c)} onClick={() => setCual(c)}>
+      <span className="espera-hueco"><img src={obra(c).hoja} alt="" loading="lazy" /></span>
+      <span className="espera-n s-menor">{cuida(obra(c).corto)}</span>
+    </button>
+  )
   return (
     <section id="pasos" className="pasos" data-tono="claro" aria-labelledby="pas-t">
       <h2 id="pas-t" className="s-titulo">{cuida('Del hueco a tu puerta')}</h2>
+      <div ref={escena} className="obra" data-tono="sala" data-paso={p} data-abierta={(montada && abierta) || undefined} style={{ '--an': ancho / 100 } as CSSProperties} role="group" aria-label="Elige una puerta y síguela en los cuatro pasos">
+        <i className="obra-suelo" aria-hidden="true" />
+        <div className="obra-fila">
+          {PUERTAS.slice(0, 2).map(espera)}
+          <div className="vano">
+            <div className="vano-hueco">
+              <i className="vano-charco" aria-hidden="true" />
+              <i className="vano-marco" aria-hidden="true" />
+              <div className="vano-dentro" aria-hidden="true">
+                <i className="vano-luz" />
+                <img key={cual} className="vano-idea" src={elegida.hoja} alt="" />
+                <div key={`${cual}-${p === 2}`} className="vano-hoja" style={hoja}>
+                  {TROZOS.map(([c, f, x, y], n) => <i key={n} className="trozo" style={{ '--c': c, '--f': f, '--x': `${x}%`, '--y': `${y}%`, '--n': n } as CSSProperties} />)}
+                  <i className="barniz" />
+                  <i className="canto" />
+                </div>
+              </div>
+              <i className="cinta cinta-alto" aria-hidden="true" />
+              <i className="cinta cinta-ancho" aria-hidden="true" />
+              <button type="button" className="vano-abrir" disabled={!montada} aria-expanded={abierta} aria-label={abierta ? 'Cerrar la puerta' : 'Abrir la puerta'} title={abierta ? 'Cerrar la puerta' : 'Abrir la puerta'} onClick={() => setAbierta(!abierta)}><i aria-hidden="true" /></button>
+            </div>
+            <label className="tirar">
+              <input type="range" min={85} max={120} value={ancho} disabled={p !== 1} aria-label="Ancho del hueco" aria-valuetext={`${ancho} %`} onChange={(e) => setAncho(+e.target.value)} />
+              <span aria-hidden="true"><Icono n="ancho" /></span>
+            </label>
+          </div>
+          {PUERTAS.slice(2).map(espera)}
+        </div>
+      </div>
       <ol>
-        {PASOS.map((p) => (
-          <li key={p.n}>
-            <svg viewBox="0 0 100 120" aria-hidden="true">
-              <path d="M20 100V8h60v92" fill="#d9e7ec" stroke="#0f3c4b" strokeWidth="4" />
-              {p.d}
-            </svg>
-            <h3 className="s-pieza">{p.n}</h3>
-            <p className="s-texto">{p.t}</p>
+        {PASOS.map((x, k) => (
+          <li key={x.n}>
+            <h3 className="s-pieza">
+              <button type="button" aria-current={k === p ? 'step' : undefined} data-hecho={k < p || undefined} onClick={() => ir(k)}>
+                <span className="s-paso-puerta" aria-hidden="true"><i /></span>{x.n}
+              </button>
+            </h3>
+            <p className="s-texto">{x.t}</p>
           </li>
         ))}
       </ol>

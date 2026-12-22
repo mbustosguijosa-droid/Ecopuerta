@@ -20,8 +20,8 @@ export function PasoMedidas({ d, cambia }: Props) {
   return (
     <>
       <p className="s-texto s-suave">La hoja es la parte que se abre. No es lo que mide el hueco.</p>
-      <Medida nombre="Ancho" valor={d.ancho} min={r.ancho.min} max={r.ancho.max} alCambiar={(ancho) => cambia({ ancho })} ayuda={`${cm(d.ancho)}. Se puede de ${r.ancho.min} a ${r.ancho.max} mm.`} />
-      <Medida nombre="Alto" valor={d.alto} min={r.alto.min} max={r.alto.max} alCambiar={(alto) => cambia({ alto })} ayuda={`${cm(d.alto)}. Se puede de ${r.alto.min} a ${r.alto.max} mm.`} />
+      <Medida nombre="Ancho" valor={d.ancho} min={r.ancho.min} max={r.ancho.max} alCambiar={(ancho) => cambia({ ancho })} ayuda={`Son ${cm(d.ancho)}. Puede ir de ${r.ancho.min / 10} a ${r.ancho.max / 10} cm.`} />
+      <Medida nombre="Alto" valor={d.alto} min={r.alto.min} max={r.alto.max} alCambiar={(alto) => cambia({ alto })} ayuda={`Son ${cm(d.alto)}. Puede ir de ${r.alto.min / 10} a ${r.alto.max / 10} cm.`} />
       <p className="s-menor s-suave">Si solo sabes el hueco, pon algo aproximado y dínoslo al final. El taller confirma las medidas antes de fabricar.</p>
       <p className="s-menor s-suave">¿Tu puerta es más grande o más pequeña? <Enlace href={carta('Una puerta de otra medida')}>Escríbenos</Enlace></p>
     </>

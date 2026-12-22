@@ -39,13 +39,15 @@ export default function Taller() {
       tiempos.forEach(clearTimeout)
     }
   }, [])
-  // Los vídeos solo corren cuando se ven
+  // Los vídeos solo corren cuando se ven: con la sección delante y su puerta abierta
   useEffect(() => {
-    lista.current!.querySelectorAll('video').forEach((v) => {
-      if (marcha && cerca) v.play().catch(() => {})
+    ;[...lista.current!.children].forEach((li, k) => {
+      const v = li.querySelector('video')
+      if (!v) return
+      if (marcha && cerca && abiertas[k]) v.play().catch(() => {})
       else v.pause()
     })
-  }, [marcha, cerca])
+  }, [marcha, cerca, abiertas])
   return (
     <section id="taller" className="taller" data-tono="noche" tabIndex={-1} aria-labelledby="fam-t">
       <div className="taller-cab">
@@ -58,18 +60,19 @@ export default function Taller() {
       <ul ref={lista} className="vanos">
         {VENTANAS.map((v, k) => (
           <li key={v.n} data-abierta={abiertas[k] || undefined}>
-            <div className="arco">
+            <div className="nicho"><div className="arco">
               {v.video
-                ? <video src={v.video} poster={v.foto} muted loop playsInline preload="metadata" aria-label={v.t} />
+                ? <video src={v.video} poster={v.foto} muted loop playsInline preload="none" aria-label={v.t} />
                 : <img src={v.foto} alt={v.t} loading="lazy" />}
               <i className="arco-hoja" aria-hidden="true" />
-            </div>
+              <button type="button" className="arco-abrir" aria-label={`${abiertas[k] ? 'Cerrar' : 'Abrir'} la puerta: ${v.n}`} onClick={() => setAbiertas((a) => a.map((x, i) => (i === k ? !x : x)))} />
+            </div></div>
             <h3 className="s-pieza">{v.n}</h3>
             <p className="s-menor s-suave">{v.t}</p>
           </li>
         ))}
       </ul>
-      <Boton segundo corto icono={marcha ? 'cerrar' : 'ir'} onClick={() => setMarcha(!marcha)}>{marcha ? 'Parar los vídeos' : 'Poner los vídeos'}</Boton>
+      <Boton segundo corto icono={marcha ? 'pausa' : 'ir'} onClick={() => setMarcha(!marcha)}>{marcha ? 'Parar los vídeos' : 'Poner los vídeos'}</Boton>
     </section>
   )
 }

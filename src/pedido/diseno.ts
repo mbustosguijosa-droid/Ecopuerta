@@ -170,6 +170,6 @@ export function leer(texto: string): Ajuste | null {
 /** El enlace va detrás de #: no viaja al servidor ni queda en sus registros */
 export const enlace = (d: Diseno, base: string) => `${base.split('#')[0]}#mi-puerta=${serializar(d)}`
 export const leerEnlace = (hash: string) => {
-  const t = /^#?mi-puerta=(.+)$/.exec(hash)
+  const t = /^#?mi-puerta=([^&#]+)/.exec(hash)
   return t ? leer(t[1]) : null
 }

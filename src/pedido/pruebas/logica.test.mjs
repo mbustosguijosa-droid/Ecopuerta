@@ -167,3 +167,17 @@ test('sin respuesta: corta y permite reintentar', async () => {
   const enviar = crearEnviador({ espera: 20, pide: (_, o) => new Promise((_r, no) => o.signal.addEventListener('abort', () => no(new Error('corte')))) })
   assert.equal((await enviar(puesto)).codigo, 'red')
 })
+
+test('otra puerta mientras se manda la primera: salen las dos y cada una recibe su respuesta', async () => {
+  const anchos = []
+  const enviar = crearEnviador({ pide: async (_, o) => { const x = JSON.parse(o.body); anchos.push(x.diseno.ancho); await new Promise((r) => setTimeout(r, 20)); return new Response(JSON.stringify({ ok: true, referencia: `R${x.diseno.ancho}`, fecha: '2030-01-01T00:00:00Z', prueba: true, correo: 'enviado' })) } })
+  const otra = { ...puesto, diseno: { ...puesto.diseno, ancho: puesto.diseno.ancho + 10 } }
+  const [a, b] = await Promise.all([enviar(puesto), enviar(otra)])
+  assert.deepEqual(anchos, [puesto.diseno.ancho, otra.diseno.ancho])
+  assert.deepEqual([a.referencia, b.referencia], anchos.map((n) => `R${n}`))
+})
+
+test('un enlace con algo añadido detrás se entiende igual', () => {
+  const d = partida('castellana')
+  assert.deepEqual(leerEnlace(new URL(enlace(d, 'https://web.test/')).hash + '&utm_source=x')?.d, d)
+})

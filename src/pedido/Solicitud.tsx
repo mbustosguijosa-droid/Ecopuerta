@@ -52,12 +52,12 @@ function Compartir({ d }: { d: Diseno }) {
   )
 }
 
-const PASO: Record<string, number> = { Diseño: 1, 'Ancho de la hoja': 0, 'Alto de la hoja': 0, Dibujo: 1, Bisagras: 3, Tirador: 3, 'Color del herraje': 3, Mirilla: 3 }
+const PASO: Record<string, number> = { Diseño: 1, 'Ancho de la hoja': 0, 'Alto de la hoja': 0, Dibujo: 1, Bisagras: 3, 'Para abrir': 3, 'Color del herraje': 3, Mirilla: 3 }
 const filasDe = (d: Diseno) => renglones(d).map(([n, v]) => ({ n, v, paso: n.startsWith('Acabado') ? 2 : PASO[n] }))
 export type Fase = 'resumen' | 'datos' | 'revision' | 'enviado'
-type Props = { d: Diseno; imagen: string | null; fase: Fase; pasa: (f: Fase) => void; ir: (paso: number) => void; cerrar: () => void; /** Donde va el botón principal */ pie: HTMLElement | null }
+type Props = { d: Diseno; imagen: string | null; fase: Fase; pasa: (f: Fase) => void; ir: (paso: number) => void; cerrar: () => void; /** Donde va el botón principal */ pie: HTMLElement | null; /** Avisa de que se está mandando */ ocupa: (si: boolean) => void }
 
-export default function Solicitud({ d, imagen, fase, pasa, ir, cerrar, pie }: Props) {
+export default function Solicitud({ d, imagen, fase, pasa, ir, cerrar, pie, ocupa }: Props) {
   const [c, setC] = useState(memoria.contacto)
   const [si, setSi] = useState(memoria.consentimiento)
   const [errores, setErrores] = useState<Partial<Record<CampoContacto, string>>>({})
@@ -89,9 +89,11 @@ export default function Solicitud({ d, imagen, fase, pasa, ir, cerrar, pie }: Pr
   const enviar = async () => {
     if (enviando) return
     setEnviando(true)
+    ocupa(true)
     setMal(null)
     const r = await memoria.enviar({ version: REGLAS.version, diseno: d, contacto: limpiar(c), consentimiento: si, imagen, web })
     setEnviando(false)
+    ocupa(false)
     if (r.ok) { setHecho(r); pasa('enviado'); return }
     setMal(r)
     const suyos = r.errores?.filter((e) => e.campo in c || e.campo === 'consentimiento')
@@ -138,11 +140,11 @@ export default function Solicitud({ d, imagen, fase, pasa, ir, cerrar, pie }: Pr
             {mal.texto} {mal.codigo !== 'datos' && <Enlace href={correo}>Mandarla por correo</Enlace>}
           </Aviso>
         )}
-        <Aviso titulo="El taller confirma las medidas antes de fabricar">
+        {!mal && <Aviso titulo="El taller confirma las medidas antes de fabricar">
           {prueba ? 'Además, la web está en pruebas: este envío sirve para probar y no se fabricará nada con él.' : 'Te escribiremos para quedar en lo que falte.'}
-        </Aviso>
+        </Aviso>}
         <Resumen filas={filasDe(d)} cambiar={ir} />
-        <h3 className="s-texto p-tus">Tus datos <Boton segundo corto icono="editar" onClick={() => pasa('datos')}>Cambiar</Boton></h3>
+        <h3 className="s-texto p-tus">Tus datos <Boton segundo corto icono="editar" aria-disabled={enviando || undefined} onClick={() => !enviando && pasa('datos')}>Cambiar</Boton></h3>
         <Resumen filas={[{ n: 'Nombre', v: c.nombre }, { n: 'Correo', v: c.correo }, { n: 'Teléfono', v: c.telefono }, { n: 'Población', v: c.poblacion }, { n: 'Observaciones', v: <span className="p-largo">{c.observaciones.trim() || 'Ninguna'}</span> }]} />
         {principal(<Boton key="enviar" ancho aria-disabled={enviando || undefined} aria-busy={enviando || undefined} onClick={enviar}>
           {enviando ? 'Enviando' : mal ? 'Volver a intentarlo' : prueba ? 'Enviar la prueba' : 'Enviar mi puerta'}

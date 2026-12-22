@@ -16,6 +16,11 @@ const videos = {
 const simulado = {
   name: 'envio-simulado', enforce: 'pre',
   transform(codigo, id) {
+    if (id.endsWith('/pedido/Solicitud.tsx')) {
+      const copia = /<Aviso clase="bien" titulo="Te mandamos una copia">[^<]*<\/Aviso>/
+      if (!copia.test(codigo)) throw new Error('Ha cambiado Solicitud.tsx: el aviso simulado no encaja')
+      return codigo.replace(copia, '<Aviso titulo="Esto es una vista previa">No se ha enviado nada ni se han guardado tus datos.</Aviso>')
+    }
     if (!id.endsWith('/pedido/envio.ts')) return
     const antes = 'pide = fetch.bind(globalThis) as typeof fetch'
     if (!codigo.includes(antes)) throw new Error('Ha cambiado envio.ts: el envío simulado no encaja')

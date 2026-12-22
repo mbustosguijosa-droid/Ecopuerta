@@ -10,6 +10,7 @@ const T: Record<string, ReactNode> = {
   volver: <path d="M19.5 12H5M10.5 6.5 5 12l5.5 5.5" />,
   visto: <path d="m5 12.8 4.6 4.7L19.2 7" />,
   editar: <path d="m5 19 .9-4L16.2 4.7a1.8 1.8 0 0 1 2.6 0l.5.5a1.8 1.8 0 0 1 0 2.6L9 18.1 5 19ZM14.3 6.7l3 3" />,
+  pausa: <path d="M8.5 5.5v13M15.5 5.5v13" strokeWidth="3" />,
   copiar: <><path d="M9 8.5h9.5v11H9z" /><path d="M15 5.5v-1H5.5v11h1" /></>,
   descargar: <path d="M12 4.5v10.5M7.5 10.8 12 15.2l4.5-4.4M5 19.5h14" />,
   girar: <><path d="M19.5 12c0 2.2-3.4 4-7.5 4s-7.5-1.8-7.5-4S7.9 8 12 8c2 0 3.8.4 5.1 1.1" /><path d="M17.9 5.6v3.9H14" /></>,
@@ -32,7 +33,7 @@ const T: Record<string, ReactNode> = {
   facebook: <><rect x="4" y="4" width="16" height="16" rx="4.6" /><path d="M12.7 20v-8.2c0-1.9.9-2.9 2.9-2.8M10.3 13h5" /></>,
 }
 export type NombreIcono =
-  | 'cerrar' | 'mas' | 'menos' | 'ir' | 'volver' | 'visto' | 'editar' | 'copiar' | 'descargar' | 'girar' | 'correo' | 'foto' | 'aviso'
+  | 'cerrar' | 'mas' | 'menos' | 'ir' | 'volver' | 'visto' | 'editar' | 'pausa' | 'copiar' | 'descargar' | 'girar' | 'correo' | 'foto' | 'aviso'
   | 'puerta' | 'abierta' | 'ancho' | 'alto' | 'izquierda' | 'derecha' | 'manilla' | 'pomo' | 'barra' | 'mirilla' | 'instagram' | 'facebook'
 
 export function Icono({ n, t = 24 }: { n: NombreIcono; t?: number }) {

@@ -25,12 +25,14 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
   const dibujo = useRef<HTMLDivElement>(null)
   const puerta = useRef<HTMLButtonElement>(null)
   const texto = useRef<HTMLDivElement>(null)
+  const galeria = useRef<HTMLDivElement>(null)
   const titulo = useRef<HTMLHeadingElement>(null)
   const mundo = useRef<Mundo | null>(null)
   const pedida = useRef(false)
   const yaDentro = useRef(dentro)
-  const gesto = useRef<{ x: number; y: number; t: number; v: number; id: number; movido: boolean } | null>(null)
+  const gesto = useRef<{ x: number; y: number; t: number; v: number; id: number; movido: boolean; /** Se ha movido hacia arriba o abajo: ya no es un toque */ lejos?: boolean } | null>(null)
   const [estado, setEstado] = useState<'cargando' | 'listo' | 'plano'>('cargando')
+  const [espera, setEspera] = useState(false)
   const [cruza, setCruza] = useState(false)
   const [i, setI] = useState(0)
   const [usada, setUsada] = useState(false)
@@ -40,12 +42,14 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
     const m = mundo.current
     if (!m) {
       pedida.current = true
+      setEspera(true)
       return
     }
+    setEspera(false)
     setCruza(true)
     await m.entrar()
+    scrollTo(0, 0)
     alEntrar()
-    titulo.current?.focus({ preventScroll: true })
   }, [alEntrar])
 
   useEffect(() => {
@@ -84,6 +88,13 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
     const baja = () => {
       const y = scrollY
       if (fijo.current) fijo.current.style.transform = quieto || y > innerHeight ? '' : `translateY(${y * 0.45}px)`
+      // Lo escrito se va antes de que la cabecera pase por encima
+      const q = Math.max(0, 1 - y / (innerHeight * 0.35))
+      const ga = galeria.current
+      if (ga) {
+        ga.style.setProperty('--queda', String(q))
+        ga.dataset.baja = y < 2 ? 'no' : q > 0 ? 'si' : 'fuera'
+      }
       m?.ver(y < innerHeight * 0.98 && !document.hidden)
     }
     addEventListener('scroll', baja, { passive: true })
@@ -97,6 +108,11 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
       alMundo(null)
     }
   }, [alMundo, cruzar])
+
+  // Al otro lado, el foco sigue a la persona: empieza en la galería
+  useEffect(() => {
+    if (dentro && !yaDentro.current) titulo.current?.focus({ preventScroll: true })
+  }, [dentro])
 
   // En la portada no hay scroll. Si alguien lo intenta, la puerta le contesta
   useEffect(() => {
@@ -114,14 +130,12 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
     const mueve = (e: TouchEvent) => Math.abs(e.touches[0].clientY - y0) > 40 && llama()
     const tecla = (e: KeyboardEvent) => ['ArrowDown', 'PageDown', 'End'].includes(e.key) && llama()
     scrollTo(0, 0)
-    document.documentElement.classList.add('s-quieta')
     addEventListener('wheel', rueda, { passive: true })
     addEventListener('touchstart', toca, { passive: true })
     addEventListener('touchmove', mueve, { passive: true })
     addEventListener('keydown', tecla)
     return () => {
       clearTimeout(t)
-      document.documentElement.classList.remove('s-quieta')
       removeEventListener('wheel', rueda)
       removeEventListener('touchstart', toca)
       removeEventListener('touchmove', mueve)
@@ -144,12 +158,12 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
       onPointerMove={(e) => e.pointerType === 'mouse' && !tapada && mundo.current?.puntero(...donde(e))}
     >
       <div ref={fijo} className="escena-fijo">
-        <picture aria-hidden="true"><source media="(max-aspect-ratio:17/20)" srcSet={cartelMovil} /><img className="escena-cartel" src={cartel} alt="" /></picture>
+        <picture aria-hidden="true"><source media="(max-aspect-ratio:17/20)" srcSet={cartelMovil} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} alt="" /></picture>
         <div ref={dibujo} className="escena-plano" aria-hidden="true" />
         <canvas
           ref={lienzo} aria-hidden="true"
           onPointerDown={(e) => {
-            if (!dentro || gesto.current) return
+            if (!dentro || gesto.current || e.button) return
             gesto.current = { x: e.clientX, y: e.clientY, t: performance.now(), v: 0, id: e.pointerId, movido: false }
           }}
           onPointerMove={(e) => {
@@ -163,6 +177,7 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
             if (g.id !== e.pointerId) return
             const dx = e.clientX - g.x
             if (!g.movido) {
+              if (Math.abs(e.clientY - g.y) > 6) g.lejos = true
               if (Math.abs(dx) < 6) return
               g.movido = true
               e.currentTarget.setPointerCapture(e.pointerId)
@@ -178,15 +193,18 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
           }}
           onPointerUp={(e) => {
             const g = gesto.current
+            if (g?.id !== e.pointerId) return
             gesto.current = null
             const m = mundo.current
             if (!m || !g) return
             if (g.movido) return m.soltar(performance.now() - g.t > 90 ? 0 : g.v)
+            if (g.lejos) return
             const k = m.tocar(...donde(e))
             if (k === i) configurar(FILA[k])
             else if (k >= 0) ir(k)
           }}
-          onPointerCancel={() => {
+          onPointerCancel={(e) => {
+            if (gesto.current?.id !== e.pointerId) return
             if (gesto.current?.movido) mundo.current?.soltar(0)
             gesto.current = null
           }}
@@ -197,21 +215,22 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
           <div className="portada-texto">
             <h1 className="s-portada">{cuida('Puertas hechas a tu medida')}</h1>
             <p className="s-entradilla">Somos una carpintería familiar. Hacemos puertas, armarios y vestidores desde 2007.</p>
+            <p className="s-entradilla portada-corta">Carpintería familiar desde 2007. También armarios y vestidores.</p>
           </div>
           <button
             ref={puerta} type="button" className="portada-puerta"
             onPointerEnter={(e) => e.pointerType === 'mouse' && mundo.current?.encima(true)}
             onPointerLeave={() => mundo.current?.encima(false)}
             onFocus={() => mundo.current?.encima(true)} onBlur={() => mundo.current?.encima(false)}
-            onClick={cruzar}
+            onClick={cruzar} aria-busy={espera || undefined}
           >
             <i aria-hidden="true" key={aviso} />
-            <span>Abrir la puerta</span>
+            <span>{espera ? 'Abriendo la puerta' : 'Abrir la puerta'}</span>
           </button>
         </div>
 
         <div
-          id="trabajos" className="galeria" role="group" aria-roledescription="galería" aria-label="Nuestros trabajos" {...inerte(!dentro || tapada)}
+          ref={galeria} id="trabajos" className="galeria" role="group" aria-roledescription="galería" aria-label="Nuestros trabajos" {...inerte(!dentro || tapada)}
           onKeyDown={(e) => {
             const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
             if (!d) return

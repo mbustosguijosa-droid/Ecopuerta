@@ -65,7 +65,7 @@ function cartas(d: Diseno, c: Contacto, g: Guardado, imagen: string | null, tall
   return [
     {
       para: taller, responderA: c.correo, asunto: `${asunto}Solicitud ${g.referencia}: ${REGLAS.modelos[d.modelo].nombre}, ${d.ancho} × ${d.alto} mm`, adjunto, clave: `${clave}-taller`,
-      html: viste(`${marca}<p>Solicitud <b>${g.referencia}</b>. La ficha completa va adjunta: ábrela para imprimirla.</p>${lista}${nota}<p>${escapar(c.nombre)}<br>${escapar(c.correo)}<br>${escapar(c.telefono)}<br>${escapar(c.poblacion)}</p>`),
+      html: viste(`${marca}<p>Solicitud <b>${g.referencia}</b>. La ficha completa va adjunta: ábrela para imprimirla.</p>${lista}${nota}<p>${escapar(c.nombre)}<br>${escapar(c.correo)}<br>${escapar(c.telefono)}<br>${escapar(c.poblacion)}</p><p>Observaciones:</p><p style="white-space:pre-wrap">${escapar(c.observaciones || 'Ninguna.')}</p>`),
     },
     {
       // En la copia no se repite nada que haya escrito quien la pide: así no sirve para mandar mensajes a otros

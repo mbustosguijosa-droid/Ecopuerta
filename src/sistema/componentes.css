@@ -7,7 +7,7 @@
 /* Botón: una hoja que se entreabre. Detrás está la luz. */
 .s-boton{--f:var(--s-accion);--fe:var(--s-accion-encima);--t:var(--s-accion-texto);--luz:var(--s-rendija);
   position:relative;display:inline-block;padding:0;margin:0;border:0;border-radius:var(--s-r-hoja);background:none;color:var(--t);font:600 var(--s-t-texto)/1.15 var(--s-familia-texto);letter-spacing:-.004em;text-decoration:none;cursor:pointer;perspective:420px;user-select:none;-webkit-user-select:none;touch-action:manipulation;vertical-align:middle}
-.s-segundo{--f:var(--s-segunda);--fe:var(--s-segunda-encima);--t:var(--s-texto);--luz:var(--s-segunda-rendija)}
+.s-segundo,.s-cabecera[data-tono=escena]:not([data-menu]) .s-boton{--f:var(--s-segunda);--fe:var(--s-segunda-encima);--t:var(--s-texto);--luz:var(--s-segunda-rendija)}
 /* Un punto más pequeña que la hoja, para que en reposo no asome por los cantos */
 .s-boton::before{content:"";position:absolute;inset:1px;border-radius:inherit;background:var(--luz)}
 .s-boton-hoja{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:54px;padding:8px 14px 8px 22px;border-radius:inherit;background:var(--f);transform-origin:0 50%;transition:transform var(--s-hoja) var(--s-abrir),background-color var(--s-gesto),box-shadow var(--s-gesto)}
@@ -197,6 +197,7 @@ textarea.s-entrada{min-height:128px;resize:vertical}
 
 /* Cabecera */
 .s-cabecera{position:fixed;inset:0 0 auto;z-index:20;height:var(--s-cabecera);padding-inline:var(--s-lado);display:flex;align-items:center;justify-content:space-between;gap:24px;font-family:var(--s-familia-texto);transition:background-color var(--s-hoja),color var(--s-hoja)}
+.s-cabecera[data-solida][data-tono=escena]:not([data-menu]){background:var(--s-hondo);transition-duration:180ms}
 .s-marca{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;min-height:48px;color:inherit;text-decoration:none;font:660 1.5rem/1 var(--s-familia-texto);font-variation-settings:"FLAR" 100;letter-spacing:-.032em;border-radius:var(--s-r-pieza)}
 .s-logo{flex:none;width:30px;height:30px;display:block}
 .s-cabecera nav{display:flex;align-items:center;gap:20px}
@@ -218,7 +219,8 @@ textarea.s-entrada{min-height:128px;resize:vertical}
   .s-cabecera ul{flex-direction:column;gap:0}
   .s-cabecera li a{min-height:64px;padding:0;font-size:var(--s-t-titulo);font-weight:620;font-variation-settings:"FLAR" 100;letter-spacing:-.032em;line-height:1}
   .s-cabecera li a::after{left:0;right:auto;bottom:4px;width:44px;height:4px}
-  .s-cabecera-accion .s-boton{display:block}
+  .s-cabecera-accion .s-boton{display:block;width:100%}
+  .s-cabecera-accion .s-boton-hoja{min-height:56px;padding-inline:20px 16px;font-size:var(--s-t-texto)}
 }
 
 @media(prefers-reduced-motion:reduce){[class^=s-],[class*=" s-"],[class*=" s-"] *,[class^=s-] *,[class^=s-]::before,[class^=s-]::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}}
