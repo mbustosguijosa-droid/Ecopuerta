@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import pino from '../fotos/tabla-pino.webp'
-import sapelli from '../fotos/tabla-sapelli.webp'
-import nogal from '../fotos/tabla-nogal.webp'
+import Boton from '../Boton'
 import { CORREO, FACEBOOK, INSTAGRAM, carta } from '../datos'
 
 function useVisto<T extends HTMLElement>(margen = '0px 0px -25% 0px') {
@@ -12,32 +10,6 @@ function useVisto<T extends HTMLElement>(margen = '0px 0px -25% 0px') {
     return () => io.disconnect()
   }, [margen])
   return ref
-}
-
-const TABLAS: { n: string; t: string; c: string; img?: string }[] = [
-  { n: 'Pino', t: 'Claro y cálido, con la veta muy marcada.', c: 'claro', img: pino },
-  { n: 'Sapelli', t: 'Rojizo. El de las puertas de siempre.', c: 'oscuro', img: sapelli },
-  { n: 'Nogal', t: 'Oscuro y sereno, bueno en hojas lisas.', c: 'oscuro', img: nogal },
-  { n: 'Lacado', t: 'Color liso, con líneas fresadas o molduras.', c: 'claro lacado' },
-  { n: 'PVC', t: 'Aguanta la humedad y pide poco cuidado.', c: 'claro pvc' },
-  { n: 'Aluminio', t: 'Ligero, resistente y de líneas finas.', c: 'claro aluminio' },
-]
-
-export function Materiales() {
-  const ref = useVisto<HTMLUListElement>()
-  return (
-    <section id="materiales" className="materiales" data-tono="dia" tabIndex={-1} aria-labelledby="mat-t">
-      <h2 id="mat-t">De qué está <i>hecho</i></h2>
-      <ul ref={ref}>
-        {TABLAS.map((t, i) => (
-          <li key={t.n} className={`tabla ${t.c}`} style={{ ['--i' as string]: i, backgroundImage: t.img && `url(${t.img})` }}>
-            <h3>{t.n}</h3>
-            <p>{t.t}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
 }
 
 const PASOS = [
@@ -51,8 +23,8 @@ const PASOS = [
 export function Pasos() {
   const ref = useVisto<HTMLOListElement>()
   return (
-    <section className="pasos" data-tono="dia" aria-labelledby="pasos-t">
-      <h2 id="pasos-t">Cuatro pasos <i>y se abre</i></h2>
+    <section id="pasos" className="pasos" tabIndex={-1} aria-labelledby="pasos-t">
+      <h2 id="pasos-t">Del hueco a la puerta, en cuatro pasos</h2>
       <ol ref={ref}>
         {PASOS.map((p, i) => {
           const r = (p.a * Math.PI) / 180
@@ -67,7 +39,7 @@ export function Pasos() {
                 <path className="hoja-planta" d="M40 20h200" />
                 <circle cx="40" cy="20" r="6" />
               </svg>
-              <h3>{i + 1}. {p.v}</h3>
+              <h3><span>{i + 1}</span> {p.v}</h3>
               <p>{p.t}</p>
             </li>
           )
@@ -79,8 +51,8 @@ export function Pasos() {
 
 export function Familia() {
   return (
-    <section id="taller" className="familia" data-tono="rojo" tabIndex={-1} aria-labelledby="fam-t">
-      <h2 id="fam-t">Una familia, <i>un oficio</i></h2>
+    <section id="taller" className="familia" tabIndex={-1} aria-labelledby="fam-t">
+      <h2 id="fam-t">Una familia y un oficio</h2>
       <div className="familia-texto">
         <p>Llevamos más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory.</p>
         <p>Seguimos siendo un taller pequeño. Quien te aconseja es quien mide, quien fabrica y quien monta, y el trato es de persona a persona.</p>
@@ -103,12 +75,14 @@ export function Correo() {
     }
   }
   return (
-    <section ref={ref} id="correo" className="correo" data-tono="noche" tabIndex={-1} aria-labelledby="cor-t">
-      <span className="rendija" aria-hidden="true" />
-      <h2 id="cor-t">Dejamos la puerta <i>entreabierta</i></h2>
+    <section ref={ref} id="correo" className="correo" tabIndex={-1} aria-labelledby="cor-t">
+      <h2 id="cor-t">La puerta está abierta</h2>
       <p>Cuéntanos qué tienes en la cabeza. Si puedes, manda una foto del hueco y las medidas aproximadas.</p>
       <a id="dir" className="direccion" href={carta('Hola, Ecopuerta')}>{CORREO}</a>
-      <button className="boton hueco" onClick={copiar} aria-live="polite">{copiado ? 'Copiado' : 'Copiar el correo'}</button>
+      <div className="botones">
+        <Boton href={carta('Hola, Ecopuerta')}>Escribir un correo</Boton>
+        <Boton hueco onClick={copiar}><span aria-live="polite">{copiado ? 'Copiado' : 'Copiar la dirección'}</span></Boton>
+      </div>
       <footer>
         <span>Ecopuerta Factory, desde 2007</span>
         <a href={INSTAGRAM} target="_blank" rel="noreferrer">Instagram</a>

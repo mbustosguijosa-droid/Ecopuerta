@@ -70,6 +70,9 @@ export const OBRAS: Obra[] = [
     foto: vest, w: 1200, h: 1600, alt: 'Vestidor en U con cajonera central, barras de colgar y luz integrada', hoja: hVest,
   },
 ]
+// Orden de la galería: empieza por lo que más preguntan
+const ORDEN: Clave[] = ['entrada', 'lacadas', 'seguridad', 'armario', 'vestidor', 'castellana']
+OBRAS.sort((a, b) => ORDEN.indexOf(a.clave) - ORDEN.indexOf(b.clave))
 export const obra = (c: Clave) => OBRAS.find((o) => o.clave === c)!
 
 /** Lo que se puede preguntar. `palabras` va sin tildes y en minúscula. */

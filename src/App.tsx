@@ -1,50 +1,49 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LogoMark } from './Logo'
+import Boton from './Boton'
 import Portada from './secciones/Portada'
-import Casa from './secciones/Casa'
-import Buscador from './secciones/Buscador'
-import { Correo, Familia, Materiales, Pasos } from './secciones/Resto'
-import Ficha, { type Salida } from './secciones/Ficha'
-import { obra, type Clave } from './datos'
+import Hacemos from './secciones/Hacemos'
+import { Correo, Familia, Pasos } from './secciones/Resto'
+import Ficha from './secciones/Ficha'
+import { carta, obra, type Clave } from './datos'
+
+const MENU = [['#trabajos', 'Trabajos'], ['#hacemos', 'Qué hacemos'], ['#pasos', 'Cómo trabajamos'], ['#taller', 'La familia']]
 
 function Cabecera() {
-  const [tono, setTono] = useState('noche')
+  const [menu, setMenu] = useState(false)
+  const boton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    const zonas = [...document.querySelectorAll<HTMLElement>('[data-tono]')]
-    const mira = () => {
-      const z = zonas.filter((e) => e.getBoundingClientRect().top <= 40).pop()
-      setTono(z?.dataset.tono ?? 'noche')
+    if (!menu) return
+    const t = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMenu(false)
+      boton.current?.focus()
     }
-    mira()
-    addEventListener('scroll', mira, { passive: true })
-    const mo = new MutationObserver(mira)
-    for (const z of zonas) mo.observe(z, { attributes: true, attributeFilter: ['data-tono'] })
-    return () => {
-      removeEventListener('scroll', mira)
-      mo.disconnect()
-    }
-  }, [])
+    addEventListener('keydown', t)
+    return () => removeEventListener('keydown', t)
+  }, [menu])
   return (
-    <header className="cabecera" data-en={tono}>
-      <a href="#inicio" className="marca"><LogoMark className="logo" />Ecopuerta</a>
-      <nav aria-label="Principal">
-        <a href="#trabajos" className="solo-ancho">Trabajos</a>
-        <a href="#casa">Qué hacemos</a>
-        <a href="#materiales" className="solo-ancho">Materiales</a>
-        <a href="#taller" className="solo-ancho">El taller</a>
-        <a href="#correo">Correo</a>
+    <header className="cabecera" data-menu={menu || undefined}>
+      <a href="#inicio" className="marca" onClick={() => setMenu(false)}><LogoMark className="logo" />Ecopuerta</a>
+      <button ref={boton} className="menu-boton" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+        <i aria-hidden="true" />{menu ? 'Cerrar' : 'Menú'}
+      </button>
+      <nav id="menu" aria-label="Principal" onClick={(e) => (e.target as HTMLElement).closest('a') && setMenu(false)}>
+        {MENU.map(([h, n]) => <a key={h} href={h}>{n}</a>)}
+        <a href="#correo" className="solo-movil">Correo</a>
       </nav>
+      <div className="cab-boton"><Boton href={carta('Hola, Ecopuerta')}>Escríbenos</Boton></div>
     </header>
   )
 }
 
 export default function App() {
-  const [ficha, setFicha] = useState<{ clave: Clave; de?: Salida } | null>(null)
+  const [ficha, setFicha] = useState<Clave | null>(null)
   const antes = useRef<HTMLElement | null>(null)
-  const abrir = useCallback((clave: Clave, de?: Salida) => {
+  const abrir = useCallback((c: Clave) => {
     const a = document.activeElement as HTMLElement | null
     if (!a?.closest('.ficha')) antes.current = a
-    setFicha({ clave, de })
+    setFicha(c)
   }, [])
   const cerrar = useCallback(() => setFicha(null), [])
   // Al cerrar, el foco vuelve al botón desde el que se abrió
@@ -53,18 +52,16 @@ export default function App() {
   }, [ficha])
   return (
     <>
-      <a className="saltar" href="#casa">Saltar a qué hacemos</a>
+      <a className="saltar" href="#hacemos">Saltar a qué hacemos</a>
       <Cabecera />
       <main>
         <Portada abrir={abrir} />
-        <Casa abrir={abrir} />
-        <Buscador abrir={abrir} />
-        <Materiales />
+        <Hacemos abrir={abrir} />
         <Pasos />
         <Familia />
         <Correo />
       </main>
-      {ficha && <Ficha key={ficha.clave} obra={obra(ficha.clave)} de={ficha.de} cambiar={abrir} cerrar={cerrar} />}
+      {ficha && <Ficha key={ficha} obra={obra(ficha)} cambiar={abrir} cerrar={cerrar} />}
     </>
   )
 }
