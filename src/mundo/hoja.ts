@@ -185,7 +185,7 @@ function piezas(d: Diseno) {
   const eje = new THREE.Vector3(cx, cy + 0.045, 0)
   const giran: G[] = []
   const disco = (r: number, g: number) => new THREE.CylinderGeometry(r, r, g, 48).rotateX(Math.PI / 2)
-  const torno = (p: [number, number][]) => new THREE.LatheGeometry(p.map(([a, b]) => new THREE.Vector2(a, b)), 48).rotateX(Math.PI / 2)
+  const torno = (p: [number, number][]) => new THREE.LatheGeometry([...p].reverse().map(([a, b]) => new THREE.Vector2(a, b)), 48).rotateX(Math.PI / 2)
   for (const s of [1, -1]) {
     const z = s * C
     if (d.tirador === 'barra' && s > 0) {

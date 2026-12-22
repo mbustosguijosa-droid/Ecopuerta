@@ -12,15 +12,25 @@ const videos = {
     return `const b=atob(${JSON.stringify(readFileSync(id, 'base64'))});const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);export default URL.createObjectURL(new Blob([u],{type:'video/mp4'}))`
   },
 }
+// En la vista previa no hay servidor: el envío se simula y no sale ningún dato de la página
+const simulado = {
+  name: 'envio-simulado', enforce: 'pre',
+  transform(codigo, id) {
+    if (!id.endsWith('/pedido/envio.ts')) return
+    const antes = 'pide = fetch.bind(globalThis) as typeof fetch'
+    if (!codigo.includes(antes)) throw new Error('Ha cambiado envio.ts: el envío simulado no encaja')
+    return codigo.replace(antes, "pide = (async () => { await new Promise((s) => setTimeout(s, 900)); return new Response(JSON.stringify({ ok: true, referencia: 'ECO-PRUEBA', fecha: new Date().toISOString(), prueba: true, correo: 'enviado' })) }) as unknown as typeof fetch")
+  },
+}
 await build({
-  configFile: false, logLevel: 'warn', publicDir: false, plugins: [videos, react()],
+  configFile: false, logLevel: 'warn', publicDir: false, plugins: [videos, simulado, react()],
   build: { outDir: dir, emptyOutDir: true, assetsInlineLimit: 1e8, cssCodeSplit: false, modulePreload: false, target: 'es2022', chunkSizeWarningLimit: 1e5, rollupOptions: { output: { inlineDynamicImports: true } } },
 })
 const as = readdirSync(`${dir}/assets`)
 const lee = (x) => readFileSync(`${dir}/assets/${as.find((n) => n.endsWith(x))}`, 'utf8')
 let h = readFileSync(`${dir}/index.html`, 'utf8')
 h = h.replace(/<script type="module"[^>]*><\/script>/, '').replace(/<link rel="(stylesheet|icon)"[^>]*>/g, '')
-h = h.replace('</head>', () => `<meta name="claude:search" content="Vista previa de la web de Ecopuerta Factory, una carpintería familiar: portada en 3D con una puerta que se desmonta pieza a pieza y se abre, fila de puertas colgadas de un riel que giran una a una y cambian de acabado, casillas que se abren con todo lo que hacen, buscador, cuatro pasos en 3D para dibujar, medir y abrir una puerta propia, vídeos del taller y correo."><style>${lee('.css')}</style></head>`)
+h = h.replace('</head>', () => `<meta name="claude:search" content="Vista previa de la web de Ecopuerta Factory, una carpintería familiar: portada en 3D con una puerta que se abre y se cruza, galería de puertas que se recorre arrastrando, configurador para hacer una puerta a medida, trabajos con fotos reales, vídeos del taller y correo."><style>${lee('.css')}</style></head>`)
 h = h.replace('</body>', () => `<script type="module">${lee('.js').replaceAll('</script', '<\\/script')}</script></body>`).replace(/^<!doctype html>/i, '<!DOCTYPE html>')
 rmSync(`${dir}/assets`, { recursive: true })
 writeFileSync(`${dir}/index.html`, h)

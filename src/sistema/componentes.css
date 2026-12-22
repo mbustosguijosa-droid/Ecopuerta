@@ -138,7 +138,7 @@ textarea.s-entrada{min-height:128px;resize:vertical}
 }
 
 /* Cerrojo: sí o no */
-.s-cerrojo{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:54px;cursor:pointer;color:var(--s-texto);font:440 var(--s-t-menor)/1.35 var(--s-familia-texto)}
+.s-cerrojo{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:54px;cursor:pointer;color:var(--s-texto);font:440 var(--s-t-menor)/1.35 var(--s-familia-texto)}
 .s-cerrojo b{display:block;font-weight:600;font-size:var(--s-t-texto)}
 .s-cerrojo small{font-size:inherit;color:var(--s-suave)}
 .s-cerrojo input{position:absolute;opacity:0;width:1px;height:1px}

@@ -91,3 +91,10 @@
 @media(prefers-reduced-motion:reduce){.p-panel,.p-nota p{animation:none}.p-barra button,.p-casilla-caja{transition:none}}
 /* Sin esto, el interruptor recibe el foco fuera de la zona que se desplaza */
 .p .s-cerrojo{position:relative}
+@media(min-width:900px) and (max-width:1279px){
+  .p-barra button{white-space:nowrap}
+  .p-vistas{left:24px;right:auto;margin:0}
+  .p-juego{left:auto;right:24px;margin:0}
+  .p-juego button{padding:0}
+  .p-juego span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

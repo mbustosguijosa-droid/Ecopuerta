@@ -53,7 +53,9 @@ export default function App() {
   }, [modelo])
   // Quien abre un enlace compartido llega directamente a su puerta
   useEffect(() => {
-    if (mundo && location.hash.startsWith('#mi-puerta')) configurar('entrada')
+    if (!mundo || !location.hash.startsWith('#mi-puerta')) return
+    const suya = /=v1\.([a-z]+)\./.exec(location.hash)?.[1] as Modelo
+    configurar(FILA.includes(suya) ? suya : 'entrada')
   }, [mundo, configurar])
 
   const verFoto = useCallback((c: Clave) => {

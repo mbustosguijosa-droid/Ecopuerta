@@ -149,3 +149,5 @@ ul,ol{margin:0;padding:0;list-style:none}
 
 /* Hasta cruzar la puerta no hay nada debajo: la portada no se puede bajar de ninguna manera */
 .resto[data-fuera]{height:0;overflow:hidden;visibility:hidden}
+
+#pasos{scroll-margin-top:calc(var(--s-cabecera) + 32px)}

@@ -429,7 +429,9 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
     coloca(0.0001)
     for (const destino of [espejo, null]) {
       r.setRenderTarget(destino)
-      await r.compileAsync(escena, cam)
+      const listo = r.compileAsync(escena, cam)
+      r.setRenderTarget(null) // mientras se espera puede pintarse un cuadro, y no debe caer en el reflejo
+      await listo
     }
     for (const h of hojas) h.raiz.visible = true
     refleja()
