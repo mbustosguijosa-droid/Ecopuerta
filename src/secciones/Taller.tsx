@@ -1,55 +1,64 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { quieto } from '../util'
-import { Boton, Rotulo, cuida } from '../sistema'
-import { Vano } from './Vano'
-import hoja from '../salas/hoja.webp'
+import { BotonIcono, cuida } from '../sistema'
 import banco from '../fotos/taller-banco.mp4'
 import bancoFoto from '../fotos/taller-banco.webp'
 import maquina from '../fotos/taller-maquina.mp4'
 import maquinaFoto from '../fotos/taller-maquina.webp'
 import muestras from '../fotos/taller-muestras.webp'
 
-const VENTANAS = [
+/** Para cambiar una foto o un vídeo basta con cambiarlo aquí. Mejor de pie, y cuanto más grandes, más nítidos */
+const HOJAS = [
   { n: 'El banco', t: 'Una hoja blanca sobre los caballetes, en mitad del taller.', foto: bancoFoto, video: banco },
   { n: 'La máquina', t: 'Una de las máquinas del taller, con su mesa de rodillos.', foto: maquinaFoto, video: maquina },
   { n: 'Las muestras', t: 'Maderas y tonos, para verlos y tocarlos antes de elegir.', foto: muestras },
 ]
 
-/** El taller de verdad, detrás de tres puertas que se abren al llegar. */
+/** El taller de verdad, en un armario de correderas: la hoja que se toca se descubre entera y las otras se apartan. */
 export default function Taller() {
-  const lista = useRef<HTMLUListElement>(null)
-  const [abiertas, setAbiertas] = useState([quieto, quieto, quieto])
+  const mueble = useRef<HTMLUListElement>(null)
+  const [cual, setCual] = useState(quieto ? 0 : HOJAS.length - 1)
   const [marcha, setMarcha] = useState(!quieto)
   const [cerca, setCerca] = useState(false)
+  const tocado = useRef(false)
+  const gesto = useRef<{ x: number; y: number } | null>(null)
+  const corrida = useRef(false) // el clic que llega al soltar un arrastre no cuenta
+  const elige = (k: number) => {
+    tocado.current = true
+    setCual(Math.min(HOJAS.length - 1, Math.max(0, k)))
+  }
   useEffect(() => {
-    const u = lista.current!
-    const tiempos: number[] = []
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) {
-        if (!e.isIntersecting) continue
-        const k = [...u.children].indexOf(e.target)
-        io.unobserve(e.target)
-        tiempos.push(window.setTimeout(() => setAbiertas((a) => a.map((x, i) => x || i === k)), innerWidth > 767 ? k * 160 : 0))
-      }
-    }, { threshold: 0.4 })
-    for (const li of u.children) io.observe(li)
-    const io2 = new IntersectionObserver(([e]) => setCerca(e.isIntersecting), { rootMargin: '20% 0px' })
-    io2.observe(u)
+    // La primera vez se corren solas hasta el banco: así se entiende que se mueven
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      if (!tocado.current) setCual(0)
+    }, { threshold: 0.45 })
+    io.observe(mueble.current!)
+    const io2 = new IntersectionObserver(([e]) => setCerca(e.isIntersecting))
+    io2.observe(mueble.current!)
     return () => {
       io.disconnect()
       io2.disconnect()
-      tiempos.forEach(clearTimeout)
     }
   }, [])
-  // Los vídeos solo corren cuando se ven: con la sección delante y su puerta abierta
+  // Solo corre el vídeo que se ve entero
   useEffect(() => {
-    ;[...lista.current!.children].forEach((li, k) => {
+    ;[...mueble.current!.children].forEach((li, k) => {
       const v = li.querySelector('video')
-      if (!v) return
-      if (marcha && cerca && abiertas[k]) v.play().catch(() => {})
-      else v.pause()
+      if (marcha && cerca && k === cual) v?.play().catch(() => {})
+      else v?.pause()
     })
-  }, [marcha, cerca, abiertas])
+  }, [marcha, cerca, cual])
+  const suelta = (e: PointerEvent) => {
+    const g = gesto.current
+    gesto.current = null
+    if (!g) return
+    const [dx, dy] = [e.clientX - g.x, e.clientY - g.y]
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    corrida.current = true
+    elige(cual - Math.sign(dx))
+  }
   return (
     <section id="taller" className="taller" data-tono="salvia" tabIndex={-1} aria-labelledby="fam-t">
       <i className="pared" aria-hidden="true" />
@@ -58,24 +67,36 @@ export default function Taller() {
         <p className="s-entradilla">Llevamos más de 30 años trabajando la carpintería. En 2007 abrimos Ecopuerta Factory.</p>
         <p className="s-texto">Seguimos siendo un taller pequeño. Quien te aconseja es quien mide, quien fabrica y quien monta, y el trato es de persona a persona.</p>
       </div>
-      <ul ref={lista} className="vanos">
-        {VENTANAS.map((v, k) => (
-          <li key={v.n} data-abierta={abiertas[k] || undefined}>
-            <Vano>
-              {v.video
-                ? <video src={v.video} poster={v.foto} muted loop playsInline preload="none" aria-label={v.t} />
-                : <img src={v.foto} alt={v.t} loading="lazy" />}
-              <img className="arco-hoja" src={hoja} alt="" loading="lazy" />
-              <button type="button" className="arco-abrir" aria-label={`${abiertas[k] ? 'Cerrar' : 'Abrir'} la puerta: ${v.n}`} onClick={() => setAbiertas((a) => a.map((x, i) => (i === k ? !x : x)))} />
-            </Vano>
-            <div className="vanos-pie">
-              <h3 className="s-pieza">{v.n}</h3>
-              <p className="s-menor s-suave">{v.t}</p>
-              {k === 0 && <Boton segundo corto icono={marcha ? 'pausa' : 'poner'} onClick={() => setMarcha(!marcha)}><Rotulo textos={['Parar los vídeos', 'Poner los vídeos']} n={+!marcha} /></Boton>}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="correderas">
+        <ul
+          ref={mueble}
+          onPointerDown={(e) => {
+            corrida.current = false
+            gesto.current = { x: e.clientX, y: e.clientY }
+          }}
+          onPointerUp={suelta} onPointerCancel={() => { gesto.current = null }}
+          onClickCapture={(e) => {
+            if (corrida.current) e.stopPropagation()
+            corrida.current = false
+          }}
+        >
+          {HOJAS.map((h, k) => (
+            <li key={h.n} className="corredera" data-abierta={k === cual || undefined} style={{ '--i': k, '--t': +(k > cual) } as CSSProperties}>
+              <div className="corredera-vista">
+                {h.video
+                  ? <video src={h.video} poster={h.foto} muted loop playsInline preload="none" aria-label={h.t} />
+                  : <img src={h.foto} alt={h.t} loading="lazy" draggable={false} />}
+              </div>
+              <button type="button" className="corredera-abrir" aria-expanded={k === cual} aria-label={`Ver ${h.n.toLowerCase()}`} onClick={() => elige(k)}><i aria-hidden="true" /></button>
+              <div className="corredera-pie">
+                <h3 className="s-pieza">{h.n}</h3>
+                <p className="s-texto">{h.t}</p>
+              </div>
+              {h.video && <BotonIcono n={marcha ? 'pausa' : 'poner'} nombre={marcha ? 'Parar el vídeo' : 'Poner el vídeo'} disabled={k !== cual} onClick={() => setMarcha(!marcha)} />}
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   )
 }

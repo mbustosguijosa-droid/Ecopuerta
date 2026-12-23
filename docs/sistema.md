@@ -77,6 +77,7 @@ Ningún fondo es un color liso ni un degradado suelto. Las paredes de `src/salas
 | `obra` | Tablas estrechas con tres apliques | Los cuatro pasos |
 | `taller` | Tablas anchas, sol de ventanal | El taller |
 | `noche` | Plafón grande con una lámpara | Foto en grande, menú, configurador |
+| `liston`, `riel` | Madera de nogal, de pie y tumbada | El armario del taller |
 | `arco`, `hoja` | El cerco en arco y su hoja | `Vano`, con lo que sea detrás |
 | `marco` | Moldura para `border-image` | El cerco de la foto y el de la obra |
 
@@ -110,7 +111,8 @@ Nada se mueve solo ni entra «apareciendo desde abajo». Con movimiento reducido
 - **Opciones**: con `imagen`, con `icono` o solo palabra. **MuestrasAcabado**: hojas pequeñas con su veta.
 - **Pasos**, **Resumen**, **Aviso** (`nota`, `bien`, `error`), **Etiqueta**, **Icono**.
 - **Dialogo**: gira al abrirse, con cabecera y pie. Con `sala` es una habitación a pantalla completa y sin cabecera: así se ve la foto de un trabajo.
-- **Vano** (`src/secciones/Vano.tsx`): un hueco en arco con su cerco. Dentro va una foto o un vídeo.
+- **Vano** (`src/secciones/Vano.tsx`): un hueco en arco con su cerco. Dentro va una foto. Solo en Qué hacemos.
+- **Correderas** (`src/secciones/Taller.tsx`): el armario de nogal con las fotos y los vídeos del taller. La hoja que se toca se descubre entera; en el móvil se corren de arriba abajo. Para cambiar una foto o un vídeo, la lista `HOJAS`: de pie y de 1600 px de alto o más.
 
 La foto de un trabajo va siempre entera y sin retocar, dentro de su cerco. Se descubre al girar una hoja, y se pasa a otra con las miniaturas, las flechas o el dedo.
 
