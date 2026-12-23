@@ -191,8 +191,8 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
     escena.add(h.raiz)
     return h
   })
-  /** `vaiven`: lo que se balancea cada hoja con la fila; `atento`: cuánto le hace caso al cursor */
-  const poses = hojas.map(() => ({ vaiven: new Muelle(0, 0, 95, 9.5), atento: new Muelle(0, 0, 70, 13) }))
+  /** `vaiven`: lo que se balancea cada hoja con la fila */
+  const poses = hojas.map(() => ({ vaiven: new Muelle(0, 0, 95, 9.5) }))
 
   // De delante a detrás: lo que queda tapado no se llega a calcular
   const turno = (q: THREE.Object3D, n: number) => q.traverse((x) => { x.renderOrder = n })
@@ -256,9 +256,7 @@ void main(){
   let W = 1, H = 1, estrecho = false
   let encima = false
   let plantada = false // la cámara no se mueve aunque la puerta se abra: para la imagen que cierra la página
-  let bajo = -1 // la puerta de la fila que está bajo el cursor
-  const tocado = { x: 9, y: 9 }
-  const raton = { x: 0, y: 0, mx: 0, my: 0 }
+  // El cursor no mueve nada: así la escena se queda en el fotograma definitivo, el más nítido
   const rendija = new Muelle(0.085, 0.085, 26, 5.5) // entreabierta, como en la imagen de carga
   const pesa = PORTADA.tirador === 'barra' // blindada: tarda más en arrancar y en parar
   const manivela = new Muelle(0, 0, 190, 19)
@@ -294,9 +292,6 @@ void main(){
 
   function coloca(dt: number) {
     const inerte = quieto ? 0 : 1
-    const sigue = (a: number, b: number) => (Math.abs(a - b) < 0.006 ? a : damp(a, b, 4.2, dt))
-    raton.x = sigue(raton.x, raton.mx)
-    raton.y = sigue(raton.y, raton.my)
 
     // La puerta de la portada: respira entreabierta y, al pulsarla, da la vuelta la cerradura (o baja la manilla) y cede
     const T = t * TIEMPO
@@ -325,10 +320,7 @@ void main(){
     pos.x = k < 0.5 ? mezcla(a.x, cruce, kx) : mezcla(cruce, b.x, suave(entre(k, 0.62, 1)))
     if (t >= 1) pos.copy(b)
     else pos.y = mezcla(a.y, b.y, k) + (plantada ? 0 : 1) * Math.sin(entre(T, 0.8, 3.6) * Math.PI * 4) * 0.009 * inerte
-    const pasoFuera = 1 - k
-    pos.x += raton.x * (0.2 * pasoFuera + 0.09 * k) * inerte
-    pos.y -= raton.y * (0.1 * pasoFuera + 0.045 * k) * inerte
-    mira.set(pos.x * (1 - 0.0) - raton.x * 0.05, mezcla(estrecho ? 1.13 : 1.2, estrecho ? 1.02 : 1.14, k), pos.z - 6)
+    mira.set(pos.x, mezcla(estrecho ? 1.13 : 1.2, estrecho ? 1.02 : 1.14, k), pos.z - 6)
     if (t < 1) mira.x = mezcla(a.x, pos.x, k) + 0.0
 
     // El encuadre: un desplazamiento de la lente, sin torcer la perspectiva
@@ -351,7 +343,7 @@ void main(){
       sitio(elegida, a)
       a.x += cerca.x * lado * (e.ahora.ancho / 2000 - 0.17)
       const yy = mezcla(alto / 2 - 0.07, 1.06, cerca.x)
-      b.set(a.x + raton.x * 0.1 * inerte, yy + 0.16 - raton.y * 0.05 * inerte, a.z + 0.7 + D)
+      b.set(a.x, yy + 0.16, a.z + 0.7 + D)
       pos.lerp(b, c)
       mira.lerp(v.set(a.x, yy, a.z), c)
       sx = mezcla(sx, marco.cx - 0.5, c)
@@ -368,17 +360,15 @@ void main(){
     const primera = THREE.MathUtils.clamp(Math.round(g.x), 0, N - 1)
     for (let q = 0; q < N; q++) for (const i of q ? [primera + q, primera - q] : [primera]) {
       if (i < 0 || i >= N) continue
-      const { vaiven, atento } = poses[i]
+      const { vaiven } = poses[i]
       vaiven.meta = (q ? poses[i + (i > primera ? -1 : 1)].vaiven.x * 0.9 : THREE.MathUtils.clamp(-g.v * 0.085, -0.24, 0.24)) * inerte
       vaiven.paso(dt)
-      atento.meta = i === bajo && elegida < 0 && t >= 1 ? inerte : 0
-      atento.paso(dt)
     }
     // Salir de la fila y volver a ella es el mismo giro sobre el canto, de ida y de vuelta
     const pivota = Math.sin(c * Math.PI) * 0.34 * inerte
     hojas.forEach((h, i) => {
       const d = i - g.x
-      const { vaiven, atento } = poses[i]
+      const { vaiven } = poses[i]
       const suya = i === elegida ? c : 0
       const s = Math.sign(d)
       const f = suave(entre(Math.abs(d), 0.04, 0.92))
@@ -389,16 +379,15 @@ void main(){
       if (t < 1) y -= (1 - suave(entre(T, 2.5 + i * 0.16, 3.9 + i * 0.16))) * 0.5
       // Con otra elegida, el resto se pone de canto y espera
       if (elegida >= 0 && i !== elegida) y = mezcla(y, s >= 0 ? -1.38 : 1.4, c)
-      // La que está bajo el cursor se vuelve hacia quien mira y cede la manilla
-      y = y * (1 - 0.16 * atento.x) + vaiven.x * (1 - suya) - (i === primera ? (1 - f) * atento.x * 0.07 * lado : 0)
+      y += vaiven.x * (1 - suya)
       const { position: donde, rotation: rot } = h.raiz
       sitio(i, donde)
       if (d < 0) donde.x -= (estrecho ? 0.5 : 1.6) * f * Math.min(1, -d)
-      donde.z += 0.7 * suya + 0.05 * atento.x * (1 - suya)
-      rot.y = mezcla(y + (i === primera && elegida < 0 ? raton.x * 0.07 : 0), giro.x + raton.x * 0.05, suya) + (i === elegida ? pivota * lado : 0)
+      donde.z += 0.7 * suya
+      rot.y = mezcla(y, giro.x, suya) + (i === elegida ? pivota * lado : 0)
       const ang = i === elegida ? abre.x : 0
       h.abre(ang)
-      h.manilla(Math.max(0, atento.x) * 0.55 * (1 - suya) + (i === elegida ? entre(abre.v, 0.15, 1.2) : 0))
+      h.manilla(i === elegida ? entre(abre.v, 0.15, 1.2) : 0)
       h.raiz.visible = d < 4.5 && d > -2.2 && t > 0.02
       if (h.avanza(dt)) activas = true
       // La sombra de contacto va con la hoja aunque esté abierta
@@ -579,10 +568,9 @@ void main(){
       medir()
     }
     const act = pinta(dt)
-    const raton2 = Math.max(Math.abs(raton.x - raton.mx), Math.abs(raton.y - raton.my)) >= 0.006
     const marcha = (['cx', 'cy', 'w', 'h'] as const).some((q) => Math.abs(marco[q] - quiere[q]) > 0.0004)
-    const meneo = poses.some((q) => q.vaiven.v !== 0 || q.atento.v !== 0) || manivela.v !== 0
-    const sigue = lugar === 'cruzando' || mueve || act || cogida || raton2 || marcha || meneo || (rendija.v !== 0 && encima)
+    const meneo = poses.some((q) => q.vaiven.v !== 0) || manivela.v !== 0
+    const sigue = lugar === 'cruzando' || mueve || act || cogida || marcha || meneo || (rendija.v !== 0 && encima)
     if (movia && sigue && !corrige) corrige = cal.cuenta(real * 1000)
     if (!sigue) cal.olvida()
     movia = sigue
@@ -768,7 +756,6 @@ void main(){
       if (!cogida) desde = Math.round(g.x)
       if (!cogida) anterior = g.x
       cogida = true
-      bajo = -1
       libre = false
       const paso = (-dx / W) * (estrecho ? 1.8 : 2.5)
       // En los extremos, la fila cede cada vez menos. Cuenta todo lo que lleva el dedo, no cada tirón suelto: así da
@@ -823,13 +810,6 @@ void main(){
       directo()
       toca()
     },
-    puntero(x, y) {
-      raton.mx = x
-      raton.my = y
-      // Si el cursor ya no está donde se tocó, es que ha pasado a un texto o a un botón
-      if (x !== tocado.x || y !== tocado.y) bajo = -1
-      toca()
-    },
     encima(si) {
       encima = si
       toca()
@@ -845,10 +825,6 @@ void main(){
           mejor = i
         }
       })
-      if (!movil && !cogida) {
-        bajo = mejor
-        Object.assign(tocado, { x, y })
-      }
       return mejor
     },
     async foto(ancho = 1200, alto = 1600) {

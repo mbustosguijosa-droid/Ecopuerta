@@ -159,7 +159,6 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
   return (
     <section
       id="inicio" className="escena" data-tono="escena" data-dentro={dentro || undefined} data-cruza={cruza || undefined} data-estado={estado} data-tapada={tapada || undefined}
-      onPointerMove={(e) => e.pointerType === 'mouse' && !tapada && mundo.current?.puntero(...donde(e))}
     >
       <div ref={fijo} className="escena-fijo">
         <picture aria-hidden="true"><source media="(max-aspect-ratio:1/2)" srcSet={cartelMovil} /><source media="(max-aspect-ratio:17/20)" srcSet={`${cartelMedio1} 1x, ${cartelMedio} 2x`} /><img className="escena-cartel" {...({ fetchpriority: 'high' } as object)} src={cartel} srcSet={`${cartel1} 1x, ${cartel} 2x`} alt="" /></picture>
@@ -229,8 +228,6 @@ export default function Escena({ dentro, alEntrar, alMundo, configurar, verFoto,
           </div>
           <button
             ref={puerta} type="button" className="portada-puerta"
-            onPointerEnter={(e) => e.pointerType === 'mouse' && mundo.current?.encima(true)}
-            onPointerLeave={() => mundo.current?.encima(false)}
             onFocus={() => mundo.current?.encima(true)} onBlur={() => mundo.current?.encima(false)}
             onClick={cruzar} aria-busy={espera || undefined}
           >

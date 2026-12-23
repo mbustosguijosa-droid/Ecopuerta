@@ -102,7 +102,7 @@ export function crearMundoPlano(caja: HTMLElement, alCambiar?: (i: number) => vo
       x.drawImage(im, 0, 0)
       return new Promise((si, no) => c.toBlob((b) => (b ? si(b) : no(new Error('Sin imagen'))), 'image/jpeg', 0.9))
     },
-    puntero: nada, encima: nada, ver: nada,
+    encima: nada, ver: nada,
     parar() { ro.disconnect(); fondo.remove() },
   }
 }

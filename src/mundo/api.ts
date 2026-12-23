@@ -20,8 +20,7 @@ export type Mundo = {
   girar: (dx: number) => void
   /** Encuadre: qué parte del lienzo ocupa la puerta mientras hay un panel encima (0..1) */
   encuadre: (izq: number, arriba: number, der: number, abajo: number) => void
-  puntero: (x: number, y: number) => void
-  /** El cursor o el foco están sobre la puerta de la portada */
+  /** El foco está en la puerta de la portada, o alguien ha intentado bajar sin cruzarla */
   encima: (si: boolean) => void
   /** -1 si no hay ninguna puerta en ese punto */
   tocar: (x: number, y: number) => number

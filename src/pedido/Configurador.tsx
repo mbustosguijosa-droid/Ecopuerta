@@ -115,7 +115,6 @@ export default function Configurador({ mundo, inicial, cerrar }: { mundo: Mundo;
   }
   const mueve = (e: PointerEvent) => {
     const p = dedo.current
-    if (e.pointerType === 'mouse') mundo.puntero((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1)
     if (!p) return
     const dx = e.clientX - p.x
     p.lejos += Math.abs(dx) + Math.abs(e.clientY - p.y)
