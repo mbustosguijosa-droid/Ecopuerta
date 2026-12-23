@@ -16,8 +16,8 @@ export type Vetas = {
   figura: THREE.Texture
   /** El pino ligero, para pintar el suelo de espiga */
   imagen: CanvasImageSource
-  /** Trae las maderas grandes. Avisa cuando ya están puestas */
-  mejora: (movil: boolean, sigue: () => boolean) => Promise<boolean>
+  /** Trae las maderas grandes. Avisa cuando ya están puestas. Con algo en movimiento espera: subirlas daría tirones */
+  mejora: (movil: boolean, sigue: () => boolean, calma: () => boolean) => Promise<boolean>
   /** La gráfica ha perdido lo que guardaba: se vuelven a hacer las ligeras. Las grandes, con otra `mejora` */
   rehace: () => void
   tirar: () => void
@@ -88,7 +88,7 @@ void main(){
 
   return {
     uVeta, uSesgo: { value: 0 }, figura: fig, imagen,
-    async mejora(movil, sigue) {
+    async mejora(movil, sigue, calma) {
       const { hd } = await import('./vetasHd')
       const lado = movil ? 1536 : 2048
       const FRANJA = lado / 8
@@ -99,7 +99,8 @@ void main(){
         for (let y = 0; y < lado; y += FRANJA) {
           // La imagen se descodifica fuera del hilo principal; aquí solo se sube una octava parte
           const b = await createImageBitmap(toda, 0, lado - y - FRANJA, lado, FRANJA, { imageOrientation: 'flipY', premultiplyAlpha: 'none' })
-          await cuadro()
+          do await cuadro()
+          while (sigue() && !calma())
           if (!sigue()) {
             rt.dispose()
             return false

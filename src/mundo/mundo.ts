@@ -191,14 +191,12 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
     escena.add(h.raiz)
     return h
   })
-  /** `vaiven`: lo que se balancea cada hoja con la fila */
-  const poses = hojas.map(() => ({ vaiven: new Muelle(0, 0, 95, 9.5) }))
 
   // De delante a detrás: lo que queda tapado no se llega a calcular
   const turno = (q: THREE.Object3D, n: number) => q.traverse((x) => { x.renderOrder = n })
   turno(puerta.raiz, -4)
   turno(casa.malla, -3)
-  hojas.forEach((h) => turno(h.raiz, -2))
+  hojas.forEach((h, i) => turno(h.raiz, -2 + i / 100)) // la primera es la más cercana
   turno(sala.g, -1)
   // Motas de polvo en la luz
   const NP = 140
@@ -277,7 +275,10 @@ void main(){
   let vida = 1, tocada = 0, pintado = 0
   let anterior = 0 // la fila en el fotograma de antes
   const cal = calidad(movil, sinGrafica(r))
-  const pant = pantalla(r, vetas.uSesgo, uSombraDe, cal.blanda)
+  // three.js mide las motas en puntos de la pantalla: con menos nitidez saldrían más gordas
+  const pant = pantalla(r, vetas.uSesgo, uSombraDe, cal.blanda, (k) => { polvo.material.size = 0.016 * k })
+  const enSala = () => t >= 1 && !casa.malla.visible
+  const regla = () => (enSala() ? cal.sala : cal.cruce)
 
   const v = new THREE.Vector3()
   const a = new THREE.Vector3()
@@ -356,19 +357,10 @@ void main(){
 
     // La fila: la de delante de frente; las que vienen, de canto; las que pasan se apartan
     let activas = false
-    // Al arrastrar, la de delante se balancea y se lo pasa a las demás, una detrás de otra
-    const primera = THREE.MathUtils.clamp(Math.round(g.x), 0, N - 1)
-    for (let q = 0; q < N; q++) for (const i of q ? [primera + q, primera - q] : [primera]) {
-      if (i < 0 || i >= N) continue
-      const { vaiven } = poses[i]
-      vaiven.meta = (q ? poses[i + (i > primera ? -1 : 1)].vaiven.x * 0.9 : THREE.MathUtils.clamp(-g.v * 0.085, -0.24, 0.24)) * inerte
-      vaiven.paso(dt)
-    }
     // Salir de la fila y volver a ella es el mismo giro sobre el canto, de ida y de vuelta
     const pivota = Math.sin(c * Math.PI) * 0.34 * inerte
     hojas.forEach((h, i) => {
       const d = i - g.x
-      const { vaiven } = poses[i]
       const suya = i === elegida ? c : 0
       const s = Math.sign(d)
       const f = suave(entre(Math.abs(d), 0.04, 0.92))
@@ -379,7 +371,6 @@ void main(){
       if (t < 1) y -= (1 - suave(entre(T, 2.5 + i * 0.16, 3.9 + i * 0.16))) * 0.5
       // Con otra elegida, el resto se pone de canto y espera
       if (elegida >= 0 && i !== elegida) y = mezcla(y, s >= 0 ? -1.38 : 1.4, c)
-      y += vaiven.x * (1 - suya)
       const { position: donde, rotation: rot } = h.raiz
       sitio(i, donde)
       if (d < 0) donde.x -= (estrecho ? 0.5 : 1.6) * f * Math.min(1, -d)
@@ -467,8 +458,9 @@ void main(){
     sala.uMat.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam2.projectionMatrix).multiply(cam2.matrixWorldInverse)
     const veian = [sala.suelo, ...sala.sombras, casa.malla, puerta.raiz, polvo].map((q) => [q, q.visible] as const)
     for (const [q] of veian) q.visible = false
+    // En la galería las sombras se ponen al día aquí, que están todas las puertas; al cruzar falta la de la portada
     const au = r.shadowMap.autoUpdate
-    r.shadowMap.autoUpdate = false
+    r.shadowMap.autoUpdate = enSala()
     r.setRenderTarget(espejo)
     r.clear()
     r.render(escena, cam2)
@@ -500,7 +492,7 @@ void main(){
     aplica()
     const act = coloca(dt)
     refleja()
-    pant.mueve(escena, cam, dt)
+    pant.mueve(escena, cam, dt, regla().dpr, lugar === 'fuera')
     const w = PORTADA.ancho / 2000
     const p = lugar === 'fuera' ? [esquina(-w, PORTADA.alto / 1000), esquina(w, 0)] : [[0, 0], [0, 0]]
     const caja = [p[0][0], p[0][1], p[1][0] - p[0][0], p[1][1] - p[0][1]].map((q) => Math.round(q * 2) / 2) as Aviso['caja']
@@ -513,7 +505,7 @@ void main(){
     return act
   }
 
-  let corrige: 'sube' | 'baja' | false = false // hay que cambiar de nitidez en el próximo momento tranquilo
+  let corrige = false // hay que cambiar de nitidez en cuanto todo esté quieto
   let movia = false
   let reposa = false // nada se mueve: toca el fotograma definitivo
   const bucle = (ms: number) => {
@@ -562,20 +554,23 @@ void main(){
     anterior = g.x
     for (const m of [cfg, giro, abre, cerca]) if (m.paso(dt)) mueve = true
     if (cfg.meta === 0 && cfg.x < 0.002 && Math.abs(abre.x) < 0.004 && elegida >= 0) elegida = -1
-    // Cambiar de nitidez cuesta un fotograma: nunca a mitad del cruce, y a mejor solo cuando todo está quieto
-    if (corrige && lugar !== 'cruzando' && (corrige === 'baja' || !movia)) {
+    // Cambiar de nitidez cuesta un fotograma y se nota: nunca a mitad de un gesto
+    if (corrige && lugar !== 'cruzando' && !movia) {
       corrige = false
       medir()
     }
     const act = pinta(dt)
     const marcha = (['cx', 'cy', 'w', 'h'] as const).some((q) => Math.abs(marco[q] - quiere[q]) > 0.0004)
-    const meneo = poses.some((q) => q.vaiven.v !== 0) || manivela.v !== 0
-    const sigue = lugar === 'cruzando' || mueve || act || cogida || marcha || meneo || (rendija.v !== 0 && encima)
-    if (movia && sigue && !corrige) corrige = cal.cuenta(real * 1000)
-    if (!sigue) cal.olvida()
+    const dentro = lugar === 'sala' // la puerta de la portada ya no se ve: que respire no cuenta
+    const meneo = !dentro && manivela.v !== 0
+    const sigue = lugar === 'cruzando' || mueve || act || cogida || marcha || meneo || (!dentro && rendija.v !== 0 && encima)
+    const nitida = regla()
+    if (movia && sigue && !corrige) corrige = nitida.cuenta(real * 1000)
+    if (!sigue) nitida.olvida()
     movia = sigue
-    canal.datos = { nivel: cal.nivel, niveles: cal.niveles, js: performance.now() - inicio }
-    reposa = !(sigue || vida > 0 || rendija.v !== 0 || corrige)
+    canal.datos = { nivel: nitida.nivel, niveles: nitida.niveles, js: performance.now() - inicio }
+    // Entre las puertas no se espera a que se pose el polvo: en cuanto la fila para, a afinar
+    reposa = !(sigue || corrige || (!dentro && (vida > 0 || rendija.v !== 0)))
     pide()
   }
   /** Cuánto se ha pasado la fila de un extremo, con su signo */
@@ -599,13 +594,15 @@ void main(){
     if (!vida) antes = 0
     despierta()
   }
+  let midiendo = true // mientras se mide la gráfica hace falta sitio para el escalón más alto
   const medir = () => {
     if (falta) return // al volver la gráfica se mide otra vez
     W = lienzo.clientWidth || 1
     H = lienzo.clientHeight || 1
     estrecho = W / H < 0.85
-    pant.mide(W, H, cal.densidad(W * H), cal.dpr)
-    const e = Math.min(1, cal.dpr) * (movil ? 0.42 : 0.5)
+    const [c, s] = [cal.cruce, cal.sala].map((q) => (midiendo ? q.tope : q.dpr))
+    pant.mide(W, H, cal.densidad(W * H), Math.max(c, s))
+    const e = Math.min(1, c) * (movil ? 0.42 : 0.5)
     espejo.setSize(Math.round(W * e), Math.round(H * e))
     for (const q of [borron, reflejo]) q.setSize(Math.round((W * e) / 2), Math.round((H * e) / 2))
     firmaReflejo = NaN
@@ -654,37 +651,54 @@ void main(){
     sombrea(true)
     firmaReflejo = NaN
     refleja()
-    pant.prueba(escena, cam, 1)
+    pant.prueba(escena, cam, cal.sala.tope)
   }
   if (!vivo) throw new Error('Cerrado')
   // Con todo caliente, cuánto cuesta el momento más cargado: a tamaño entero y a un cuarto, sin tocar el lienzo
   {
     const gl = r.getContext()
     const uno = new Uint8Array(4)
-    const cuesta = (parte: number) => {
+    const cuesta = (nitidez: number) => {
       let mejor = Infinity
       // Varios fotogramas seguidos: la gráfica tarda un momento en despertar y cuenta el mejor
-      const hasta = performance.now() + 90
+      const hasta = performance.now() + 70
       for (let i = 0; i < 2 || (i < 12 && performance.now() < hasta); i++) {
         const q = performance.now()
         firmaReflejo = NaN
+        foco.shadow.needsUpdate = true
         refleja()
-        pant.prueba(escena, cam, parte)
+        pant.prueba(escena, cam, nitidez)
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, uno)
         mejor = Math.min(mejor, performance.now() - q)
       }
       return mejor
     }
+    const area = W * H
+    // Lo que cuesta donde se esté: fijo y por cada millón de puntos
+    const mide = (tope: number) => {
+      const q = Math.min(cal.densidad(area), tope)
+      cuesta(q / 2)
+      const [todo, cuarto] = [cuesta(q), cuesta(q / 2)]
+      const punto = Math.max(0, (todo - cuarto) / 0.75)
+      return [Math.max(0, todo - punto), (punto * 1e6) / (area * q * q)] as const
+    }
+    const elige = (e: typeof cal.sala, [fijo, punto]: readonly [number, number]) =>
+      e.elige((q) => fijo + (punto * area * Math.min(q, cal.densidad(area)) ** 2) / 1e6)
     const de = t
     t = 0.5
     lugar = 'cruzando'
     coloca(0.0001)
-    cuesta(0.5)
-    const [todo, cuarto] = [cuesta(1), cuesta(0.5)]
-    const punto = Math.max(0, (todo - cuarto) / 0.75)
-    const porMillon = (punto * 1e6) / (W * H * cal.dpr ** 2)
-    cal.elige(Math.max(0, todo - punto), porMillon, W * H)
-    pant.coste(Math.max(0, todo - punto), porMillon)
+    elige(cal.cruce, mide(cal.cruce.tope))
+    // La galería, a mitad de camino entre dos puertas. Con lo que cuesta se reparte también el fotograma definitivo
+    t = 1
+    lugar = 'sala'
+    g.x = 0.5
+    coloca(0.0001)
+    const enGaleria = mide(cal.sala.tope)
+    elige(cal.sala, enGaleria)
+    pant.coste(...enGaleria)
+    g.x = 0
+    midiendo = false
     lugar = 'fuera'
     t = de
     manivela.ya(0)
@@ -697,7 +711,7 @@ void main(){
   const trae = () => {
     const vez = perdidas
     if (cal.fija || red?.saveData) return
-    vetas.mejora(movil, () => vivo && vez === perdidas).then((si) => {
+    vetas.mejora(movil, () => vivo && vez === perdidas, () => !movia).then((si) => {
       if (!si || !reposa) return
       pant.repasa()
       pide()
@@ -721,7 +735,8 @@ void main(){
     // Todo sigue donde estaba (el lugar, la puerta, el diseño): solo hay que volver a dibujarlo
     falta = false
     antes = 0
-    cal.olvida()
+    cal.cruce.olvida()
+    cal.sala.olvida()
     sombrea(true)
     pant.olvida()
     medir()

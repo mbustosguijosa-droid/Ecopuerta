@@ -24,8 +24,9 @@ uniform vec3 uFoco,uFocoMira,uFocoColor;${SOMBRA}
 vec3 delFoco(vec3 p,vec3 n,vec4 enSombra,out vec3 l){
   l=uFoco-p;float d=length(l);l/=d;
   float c=max(0.,dot(l,n))*smoothstep(.9131,.9980,dot(l,uFocoMira));
+  if(c<=0.)return vec3(0.); // casi toda la pared queda fuera del foco: ahí no se mira ni la sombra
   float k=d/16.;k*=k;k=1.-k*k;
-  return c<=0.?vec3(0.):uFocoColor*(c*pow(d,-1.2)*k*k*sombra(enSombra)/3.14159);
+  return uFocoColor*(c*pow(d,-1.2)*k*k*sombra(enSombra)/3.14159);
 }`
 const AMBIENTE = `
 uniform samplerCube uAmbiente;uniform float uAmbienteK;uniform vec3 uCielo,uTierra;

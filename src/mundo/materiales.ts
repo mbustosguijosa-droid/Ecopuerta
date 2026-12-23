@@ -29,7 +29,8 @@ const TONOS: Partial<Record<NombreAcabado, Tono>> = {
 const VERTICE = `#include <common>
 #include <fog_pars_vertex>
 attribute float aAo,aPieza;uniform mat4 uSombraMat;
-centroid varying vec3 vP,vN,vFibra,vCruza;centroid varying vec4 vSombra;centroid varying vec2 vVeta;centroid varying float vAo,vPieza;
+centroid varying vec3 vP,vN,vFibra,vCruza;centroid varying vec4 vSombra;centroid varying vec2 vVeta;centroid varying float vAo,vPieza;centroid varying vec3 vAmb;
+uniform samplerCube uAmbiente;uniform float uAmbienteK;
 void main(){
   #include <begin_vertex>
   #include <project_vertex>
@@ -39,6 +40,8 @@ void main(){
   // aPieza: la parte entera dice si la tabla va tumbada; el resto, de qué tronco salió
   bool tumbada=aPieza>=1.;
   vFibra=m*(tumbada?vec3(1.,0.,0.):vec3(0.,1.,0.));vCruza=m*(tumbada?vec3(0.,1.,0.):vec3(1.,0.,0.));
+  // El ambiente de lejos cambia tan despacio que basta uno por vértice: es la mitad de lo que costaba cada punto
+  vAmb=3.14159*uAmbienteK*textureLod(uAmbiente,normalize(vN),${NIVELES}.).rgb;
   vVeta=uv;vAo=aAo;vPieza=fract(aPieza);
   vSombra=uSombraMat*vec4(vP+vN*.013,1.);
 }`
@@ -46,7 +49,7 @@ void main(){
 const CABEZA = `#include <common>
 #include <dithering_pars_fragment>
 #include <fog_pars_fragment>
-centroid varying vec3 vP,vN,vFibra,vCruza;centroid varying vec4 vSombra;centroid varying vec2 vVeta;centroid varying float vAo,vPieza;
+centroid varying vec3 vP,vN,vFibra,vCruza;centroid varying vec4 vSombra;centroid varying vec2 vVeta;centroid varying float vAo,vPieza;centroid varying vec3 vAmb;
 uniform samplerCube uAmbiente;uniform float uAmbienteK;uniform vec3 uCielo,uTierra;
 ${SOMBRA}${FOCO}
 // Brillo de una capa lisa: lo que dibuja la lámpara sobre el barniz o el metal
@@ -84,15 +87,16 @@ void main(){
   c*=1.+(vPieza-.5)*esMadera*vec3(.2,.25,.3);
   vec3 n0=normalize(vN),v=normalize(cameraPosition-vP),cr=normalize(vCruza),n=normalize(n0-cr*(ve.g-.5)*esMadera*.5);
   float ao=vAo;
-  vec3 l,f=foco(uFoco,uFocoMira,uFocoColor,uFocoCono,vP,l)*sombra(vSombra);
+  vec3 l,f=foco(uFoco,uFocoMira,uFocoColor,uFocoCono,vP,l);
   float nl=max(0.,dot(n,l));
+  if(f.r>0.)f*=sombra(vSombra);
   vec3 luz=f*(nl*mix(1.,ao,.5));
 #ifdef FUERA
   vec3 l2;
   luz+=foco(uRasante0,uRasanteMira0,uRasanteColor,uRasanteCono,vP,l2)*(max(0.,dot(n,l2))*ao);
   luz+=foco(uRasante1,uRasanteMira1,uRasanteColor,uRasanteCono,vP,l2)*(max(0.,dot(n,l2))*ao);
 #endif
-  luz+=(mix(uTierra,uCielo,n.y*.5+.5)+3.14159*uAmbienteK*textureLod(uAmbiente,n,${NIVELES}.).rgb)*ao;
+  luz+=(mix(uTierra,uCielo,n.y*.5+.5)+vAmb)*ao;
   // Junto al suelo llega menos luz
   luz*=mix(.66,1.,smoothstep(-.02,.24,vP.y));
   vec3 s=c*luz*.31831;
