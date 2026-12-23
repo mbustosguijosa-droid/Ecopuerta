@@ -15,6 +15,8 @@ export type Pantalla = {
   afina: (e: THREE.Scene, c: THREE.PerspectiveCamera) => boolean
   /** Ha cambiado un detalle sin que nada se mueva (la madera grande): se repasa sobre lo que ya hay */
   repasa: () => void
+  /** Lo ya dibujado no vale (la gráfica lo ha perdido): el próximo fotograma empieza de cero */
+  olvida: () => void
   /** Lo que cuesta un fotograma, en ms: fijo y por millón de puntos */
   coste: (fijo: number, punto: number) => void
   /** Dibuja sin enseñarlo, a una parte del tamaño, para medir */
@@ -188,6 +190,11 @@ void main(){
       repaso = true
       n = 8
       N = 40
+    },
+    olvida() {
+      n = franja = ve = 0
+      repaso = false
+      planea()
     },
     prueba(e, c, parte) {
       marcha.viewport.set(0, 0, marcha.width * parte, marcha.height * parte)

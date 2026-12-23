@@ -18,6 +18,8 @@ export type Vetas = {
   imagen: CanvasImageSource
   /** Trae las maderas grandes. Avisa cuando ya están puestas */
   mejora: (movil: boolean, sigue: () => boolean) => Promise<boolean>
+  /** La gráfica ha perdido lo que guardaba: se vuelven a hacer las ligeras. Las grandes, con otra `mejora` */
+  rehace: () => void
   tirar: () => void
 }
 
@@ -74,10 +76,14 @@ void main(){
     r.render(plano, cam)
     r.setRenderTarget(antes)
   }
-  let puesta = nueva(1024)
-  tres.forEach((q, i) => pasa(puesta, i, q, 0, 1024, i === 2))
+  const ligera = () => {
+    const rt = nueva(1024)
+    tres.forEach((q, i) => pasa(rt, i, q, 0, 1024, i === 2))
+    for (const q of tres) q.dispose() // solo lo de la gráfica: las imágenes se quedan por si hay que rehacerlas
+    return rt
+  }
+  let puesta = ligera()
   const imagen = tres[0].image as CanvasImageSource
-  for (const q of tres) q.dispose()
   const uVeta = { value: puesta.texture as THREE.Texture }
 
   return {
@@ -110,6 +116,11 @@ void main(){
       puesta.dispose()
       puesta = rt
       return true
+    },
+    rehace() {
+      puesta.dispose()
+      puesta = ligera()
+      uVeta.value = puesta.texture
     },
     tirar() {
       puesta.dispose()

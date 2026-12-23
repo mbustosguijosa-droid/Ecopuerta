@@ -112,6 +112,18 @@ function sinGrafica(r: THREE.WebGLRenderer) {
 
 export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso) => void, quieto: boolean): Promise<Mundo & { enPunto: (x: number, fino?: boolean, fija?: boolean) => void }> {
   const r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, depth: false, powerPreference: 'high-performance' })
+  // El sistema puede quitarle la gráfica a la página, sobre todo un móvil al cambiar de aplicación. Mientras falta no se
+  // dibuja; al volver hay que rehacer lo que solo existía en ella
+  let falta = false
+  let perdidas = 0
+  let recupera = () => {}
+  const alPerder = () => {
+    falta = true
+    perdidas++
+  }
+  const alVolver = () => recupera()
+  lienzo.addEventListener('webglcontextlost', alPerder)
+  lienzo.addEventListener('webglcontextrestored', alVolver)
   r.toneMapping = THREE.CustomToneMapping
   r.shadowMap.enabled = true
   r.shadowMap.type = THREE.PCFShadowMap
@@ -139,7 +151,7 @@ export async function crearMundo(lienzo: HTMLCanvasElement, alPintar: (a: Aviso)
   casa.frente.shadow.normalBias = 0.012
   const sombraDentro = sombraFina(foco, LADO, 1, 11, r)
   foco.shadow.normalBias = 0.014
-  const estudio = ambiente(r)
+  let estudio = ambiente(r)
   const uAmbiente = { value: estudio.texture }
   const uAmbienteK = { value: 0.2 }
   const uSombraDe = { value: new THREE.Vector4(LADO, 0.0004, 0, 0) }
@@ -328,12 +340,14 @@ void main(){
     const c = suave(Math.min(1, Math.max(0, cfg.x)))
     for (const q of ['cx', 'cy', 'w', 'h'] as const) marco[q] = damp(marco[q], quiere[q], 6, dt)
     const e = elegida >= 0 ? hojas[elegida] : null
+    let atras = 0 // lo que la cámara se aleja de más para que la puerta quepa en un hueco pequeño
     if (e && c > 0) {
       const alto = e.ahora.alto / 1000 + 0.2
       const ancho = e.ahora.ancho / 1000 + 0.34 + Math.abs(Math.sin(abre.x)) * 0.2
       const d0 = Math.max(alto / (2 * TAN * marco.h * 0.86), ancho / (2 * TAN * (W / H) * marco.w * 0.9))
       const lado = e.ahora.mano === 'izquierda' ? 1 : -1
       const D = mezcla(d0, 1.75, cerca.x)
+      atras = Math.max(0, D - 7) * c
       sitio(elegida, a)
       a.x += cerca.x * lado * (e.ahora.ancho / 2000 - 0.17)
       const yy = mezcla(alto / 2 - 0.07, 1.06, cerca.x)
@@ -424,8 +438,9 @@ void main(){
     uFocoMira.value.subVectors(foco.position, foco.target.position).normalize()
     r.toneMappingExposure = mezcla(1.14, 1.36, den) + Math.sin(entre(k, 0.25, 0.75) * Math.PI) * 0.35 * inerte
     ;(escena.background as THREE.Color).copy(cielo).lerp(niebla.color, den)
-    niebla.near = mezcla(26, 8.5, den)
-    niebla.far = mezcla(60, 23, den)
+    // La niebla se aleja con ella: si no, en el móvil velaría de verde la puerta que se está haciendo
+    niebla.near = mezcla(26, 8.5, den) + atras
+    niebla.far = mezcla(60, 23, den) + atras
     sala.luz(lx, tenue)
     const mp = polvo.material as THREE.PointsMaterial
     mp.opacity = (quieto ? 0 : 0.32) * (0.35 + 0.65 * den) * (1 - 0.6 * c)
@@ -514,6 +529,7 @@ void main(){
   let reposa = false // nada se mueve: toca el fotograma definitivo
   const bucle = (ms: number) => {
     cuadro = 0
+    if (falta) return
     // Todo quieto: en vez de repetir el mismo dibujo, se afina
     if (reposa) {
       antes = 0
@@ -546,7 +562,7 @@ void main(){
       const f = Math.exp(-2.6 * dt)
       g.x += (g.v * (1 - f)) / 2.6
       g.v *= f
-      const fin = g.x < -0.35 || g.x > N - 0.65
+      const fin = fuera(g.x) !== 0 // al pasar el extremo la recoge el muelle, sin dejarla correr
       if (Math.abs(g.v) < 0.75 || fin) {
         libre = false
         g.meta = Math.min(N - 1, Math.max(0, posa(g.x + g.v * 0.22)))
@@ -574,10 +590,16 @@ void main(){
     reposa = !(sigue || vida > 0 || rendija.v !== 0 || corrige)
     pide()
   }
+  /** Cuánto se ha pasado la fila de un extremo, con su signo */
+  const fuera = (x: number) => Math.min(0, x) + Math.max(0, x - (N - 1))
+  /** Qué parte del gesto sigue la fila cuando ya se ha pasado `x`; `cede` y `lleva` son su suma y la vuelta atrás */
+  const tension = (x: number) => (x ? 0.45 / (1 + 6 * x) : 1)
+  const cede = (dedo: number) => (Math.sqrt(1 + 5.4 * dedo) - 1) / 6
+  const lleva = (x: number) => (x + 3 * x * x) / 0.45
   // Un gesto corto pero decidido basta para pasar una puerta
   const posa = (x: number) => (Math.abs(x - desde) > 0.2 && Math.abs(x - desde) < 1 ? desde + Math.sign(x - desde) : Math.round(x))
   const pide = () => {
-    if (vivo && visto && !cuadro) cuadro = requestAnimationFrame(bucle)
+    if (vivo && visto && !falta && !cuadro) cuadro = requestAnimationFrame(bucle)
   }
   const despierta = () => {
     reposa = false
@@ -590,6 +612,7 @@ void main(){
     despierta()
   }
   const medir = () => {
+    if (falta) return // al volver la gráfica se mide otra vez
     W = lienzo.clientWidth || 1
     H = lienzo.clientHeight || 1
     estrecho = W / H < 0.85
@@ -683,12 +706,43 @@ void main(){
   ro.observe(lienzo)
   // La madera grande llega después, sin prisa, y solo si la conexión no va contada
   const red = (navigator as { connection?: { saveData?: boolean } }).connection
-  if (!cal.fija && !red?.saveData) vetas.mejora(movil, () => vivo).then((si) => { if (si) mejorada() }, () => {})
-  const mejorada = () => {
-    if (!reposa) return
-    pant.repasa()
-    pide()
+  const trae = () => {
+    const vez = perdidas
+    if (cal.fija || red?.saveData) return
+    vetas.mejora(movil, () => vivo && vez === perdidas).then((si) => {
+      if (!si || !reposa) return
+      pant.repasa()
+      pide()
+    }, () => {})
   }
+  recupera = async () => {
+    const vez = perdidas
+    vetas.rehace()
+    estudio.dispose()
+    estudio = ambiente(r)
+    uAmbiente.value = estudio.texture
+    for (const l of [casa.frente, foco]) r.initRenderTarget(l.shadow.map!)
+    // Los sombreadores también se han perdido: se compilan sin parar la página
+    for (const destino of [espejo, null]) {
+      r.setRenderTarget(destino)
+      const listo = r.compileAsync(escena, cam)
+      r.setRenderTarget(null)
+      await listo
+    }
+    if (!vivo || vez !== perdidas) return // se ha vuelto a perder mientras tanto: lo hará la siguiente vuelta
+    // Todo sigue donde estaba (el lugar, la puerta, el diseño): solo hay que volver a dibujarlo
+    falta = false
+    antes = 0
+    cal.olvida()
+    sombrea(true)
+    pant.olvida()
+    medir()
+    trae()
+  }
+  if (perdidas) {
+    // Se perdió mientras se preparaba todo
+    if (!r.getContext().isContextLost()) recupera()
+  } else trae()
 
   return {
     entrar(deGolpe) {
@@ -717,16 +771,19 @@ void main(){
       bajo = -1
       libre = false
       const paso = (-dx / W) * (estrecho ? 1.8 : 2.5)
-      // En los extremos, la fila cede cada vez menos
-      const fuera = Math.max(-g.x, g.x - (N - 1), 0)
-      const tope = fuera ? 0.45 / (1 + fuera * 6) : 1
-      g.x += paso * tope
+      // En los extremos, la fila cede cada vez menos. Cuenta todo lo que lleva el dedo, no cada tirón suelto: así da
+      // igual que lleguen muchos avisos cortos o pocos largos, y al volver con el dedo se deshace el mismo camino
+      const f = fuera(g.x)
+      const q = g.x - f + Math.sign(f) * lleva(Math.abs(f)) + paso
+      const w = fuera(q)
+      g.x = q - w + Math.sign(w) * cede(Math.abs(w))
       g.meta = g.x
       toca()
     },
     soltar(vx) {
       cogida = false
-      g.v = THREE.MathUtils.clamp((-vx / W) * (estrecho ? 1.8 : 2.5), -5.5, 5.5)
+      // Pasado el extremo, la fila sale con la velocidad que llevaba ella, no con la del dedo
+      g.v = THREE.MathUtils.clamp((-vx / W) * (estrecho ? 1.8 : 2.5), -5.5, 5.5) * tension(Math.abs(fuera(g.x)))
       libre = !quieto
       if (quieto) g.ya(Math.min(N - 1, Math.max(0, posa(g.x + g.v * 0.22))))
       toca()
@@ -795,6 +852,9 @@ void main(){
       return mejor
     },
     async foto(ancho = 1200, alto = 1600) {
+      // Si justo ahora falta la gráfica, se le da un momento: el pedido merece ir con su foto
+      for (let i = 0; i < 40 && falta && vivo; i++) await new Promise((ok) => setTimeout(ok, 200))
+      if (falta || !vivo) throw new Error('Sin imagen')
       aplica()
       const h = hojas[Math.max(0, elegida)]
       const an = h.ahora.ancho / 1000
@@ -807,11 +867,16 @@ void main(){
       escena.fog = null
       h.raiz.rotation.y = 0
       h.abre(0)
+      // Un color recién elegido entra fundiéndose: la foto va ya con el definitivo, y en pantalla sigue el fundido
+      const pasos = [h.marco, h.panel].map((q) => q.mat.uniforms.uPaso)
+      const iban = pasos.map((q) => q.value)
+      for (const q of pasos) q.value = 1
       const c = new THREE.PerspectiveCamera(16, ancho / alto, 0.1, 40)
       const D = Math.max((al + 0.24) / (2 * Math.tan((8 * Math.PI) / 180)), (an + 0.3) / (2 * Math.tan((8 * Math.PI) / 180) * (ancho / alto)))
       c.position.copy(h.raiz.position).add(v.set(0, al / 2, D))
       sombrea(true)
       const sal = pant.foto(escena, c, ancho, alto)
+      pasos.forEach((q, i) => { q.value = iban[i] })
       sombrea(true)
       for (const q of otros) q.visible = true
       escena.background = guarda.b
@@ -846,6 +911,8 @@ void main(){
       vivo = false
       cancelAnimationFrame(cuadro)
       ro.disconnect()
+      lienzo.removeEventListener('webglcontextlost', alPerder)
+      lienzo.removeEventListener('webglcontextrestored', alVolver)
       for (const h of [...hojas, puerta]) h.tirar()
       escena.traverse((q) => {
         if (q instanceof THREE.Light || q instanceof THREE.InstancedMesh) q.dispose()
